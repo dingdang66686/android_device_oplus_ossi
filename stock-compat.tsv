@@ -8,3 +8,4 @@ system/lib64/libbase.so	VENDOR/lib64/libbase_compat.so	67efc0806da51235028ec4eff
 system/lib64/libsf_cpupolicy.so	SYSTEM/lib64/libsf_cpupolicy.so	ee9a92a04b6e497eda58c13c869e73bf4a0482416ae95605dd236d0028627e4c
 vendor/etc/init/android.hardware.keymaster@4.1-service.trustonic.rc	VENDOR/etc/init/android.hardware.keymaster@4.1-service.trustonic.rc	c0f3d91c367aca6096619926488a1c44a1360fe2218c709e6ff925cabac789f2
 vendor/lib64/libmtkutils.so	ODM/lib64/libmtkutils.so	55a2870eda78c763b446884833035619aced774cdb10ab18807c9d511b083700
+vendor/lib64/libpowerhal.so	VENDOR/lib64/libpowerhal.so	e1966bc612cc3123aa97554575a0328cb5378a7dc383fb00a9f928f7894f1c40

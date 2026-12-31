@@ -1,7 +1,7 @@
-// MediaTek IMS stack ported from the stock ColorOS 13.1 (Android 13) system
-// image.
+// MediaTek IMS stack with ColorOS 13.1 components and the pinned A317r4
+// SDK 31 service APK. See docs/recovery.md for source requirements.
 //
-// The stock ImsService APK is a privileged app that declares
+// The ImsService APK is a privileged app that declares
 // android:sharedUserId="android.uid.phone". It therefore has to be signed with
 // the same key as com.android.phone (the LineageOS platform key), otherwise the
 // package manager refuses the shared UID at boot. android_app_import with
@@ -63,7 +63,7 @@ dex_import {
     stem: "oplus-ims-aidl",
 }
 
-// Stock MediaTek IMS app (com.mediatek.ims), re-signed with the platform key so
+// SDK 31 MediaTek IMS app (com.mediatek.ims), re-signed with the platform key so
 // it can share android.uid.phone with com.android.phone.
 android_app_import {
     name: "ImsService",

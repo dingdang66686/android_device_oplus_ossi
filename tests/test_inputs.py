@@ -46,19 +46,22 @@ class Inputs(unittest.TestCase):
 
     def test_extra_sources(self):
         files = extract["sources"]("stock", with_hal=True, with_compat=True)
-        self.assertEqual(len(files), 6089)
-        candidates = {"BOOT/dtb", recover["SHIM"]}
+        self.assertEqual(len(files), 6091)
+        ims = recover["ims_aidl"]
+        self.assertEqual(files[ims.FRAMEWORK], ims.STOCK)
+        self.assertRaises(ValueError, ims.rebuild, b"wrong version", Path("missing"))
+        self.assertRaises(ValueError, ims.canonical_dex, b"unknown dex")
+        candidates = {"BOOT/dtb", recover["SHIM"], ims.MEMBER}
         for group in ("AGATE", "REGDB", "HALS"):
             candidates.update(recover[group].values())
         for src, (member, digest) in ossi_inputs.stock_compat().items():
             self.assertEqual(files[src], digest)
             candidates.add(member)
         extras = {d: h for d, (tag, _, h, _) in ossi_inputs.inputs().items() if tag in ("device", "vendor")}
-        self.assertEqual(len(candidates), 23)
+        self.assertEqual(len(candidates), 25)
         self.assertEqual(set(ossi_inputs.profile(extras).values()) - candidates, {
             "ODM/lib/libtinyxml2.so", "ODM/lib64/libtinyxml2.so",
-            "SYSTEM/framework/oplus-ims-aidl.jar", "SYSTEM/priv-app/ImsService/ImsService.apk",
-            "VENDOR/lib64/libpowerhal.so",
+            "SYSTEM/priv-app/ImsService/ImsService.apk",
         })
 
     def test_extra_source_checks(self):

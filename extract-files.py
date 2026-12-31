@@ -14,6 +14,7 @@ import subprocess
 import tarfile
 import tempfile
 
+import ims_aidl
 import ossi_inputs
 
 
@@ -22,6 +23,7 @@ def sources(system, with_hal=False, with_compat=False):
     files = {}
     if system == "stock":
         if with_compat:
+            files[ims_aidl.FRAMEWORK] = ims_aidl.STOCK
             files.update({src: digest for src, (_, digest) in ossi_inputs.stock_compat().items()})
         if with_hal:
             # The source HWC build extracts a pressed icon from this file.

@@ -8,7 +8,9 @@ from pathlib import Path
 from struct import unpack_from
 import re
 import subprocess
-from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+from zipfile import ZipFile
+
+import ims_aidl
 
 HERE = Path(__file__).resolve().parent
 DTB_HASH = "b2c867a5846a66ca4356b6f094ca9078866d88329a2cbec0a4b32519d8adefee"
@@ -71,7 +73,7 @@ def stock_compat():
                 or not re.fullmatch("[a-f0-9]{64}", digest)):
             raise ValueError(f"Unexpected ColorOS input: {src}")
         rows[src] = member, digest
-    if len(rows) != 10:
+    if len(rows) != 11:
         raise ValueError("Review stock-compat.tsv")
     return rows
 
@@ -123,17 +125,11 @@ def source_bytes(member, data):
                                        input=data[64:], stderr=subprocess.DEVNULL)
     if member == "SYSTEM/priv-app/ImsService/ImsService.apk":
         return subprocess.check_output(["java", HERE / "tools/RepackIms.java"], input=data)
-    if member == "SYSTEM/framework/oplus-ims-aidl.jar":
-        # Reproduce the original unsigned single-dex input, before Android's jar packaging.
-        buf = BytesIO()
-        with ZipFile(BytesIO(data)) as src, ZipFile(buf, "w") as dst:
-            info = ZipInfo("classes.dex", (2026, 10, 6, 1, 0, 12))
-            if src.getinfo(info.filename).file_size > 65536:
+    if member == ims_aidl.MEMBER:
+        with ZipFile(BytesIO(data)) as src:
+            if src.getinfo("classes.dex").file_size > 65536:
                 raise ValueError("Unexpected IMS AIDL dex size")
-            info.external_attr = 0o100644 << 16
-            info.create_system = 3
-            dst.writestr(info, src.read(info.filename), compress_type=ZIP_DEFLATED)
-        return buf.getvalue()
+            return ims_aidl.pack_dex(src.read("classes.dex"))
     return data
 
 
