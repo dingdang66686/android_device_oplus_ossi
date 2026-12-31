@@ -17,10 +17,12 @@ import tempfile
 import ossi_inputs
 
 
-def sources(system, with_hal=False):
+def sources(system, with_hal=False, with_compat=False):
     rows = ossi_inputs.inputs()
     files = {}
     if system == "stock":
+        if with_compat:
+            files.update({src: digest for src, (_, digest) in ossi_inputs.stock_compat().items()})
         if with_hal:
             # The source HWC build extracts a pressed icon from this file.
             files["system_ext/priv-app/SystemUI/SystemUI.apk"] = (
@@ -99,6 +101,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("source", choices=["stock", "lineage"], help="PEYM00 ColorOS or ossi A317r4")
     p.add_argument("--with-hal", action="store_true", help="Include ColorOS SystemUI for the optional HWC rebuild")
+    p.add_argument("--with-compat", action="store_true", help="Include ColorOS files for recover-extras.py")
     group = p.add_mutually_exclusive_group(required=True)
     group.add_argument("--list", action="store_true", help="Show required paths without using ADB")
     group.add_argument("--serial", help="Authorized Android serial, as shown by adb devices")
@@ -106,10 +109,10 @@ if __name__ == "__main__":
     args = p.parse_args()
     if bool(args.output) != bool(args.serial):
         p.error("Use --serial together with --output")
-    if args.with_hal and args.source != "stock":
-        p.error("The optional HWC input must come from stock")
+    if (args.with_hal or args.with_compat) and args.source != "stock":
+        p.error("Use --with-hal and --with-compat only with stock")
     try:
-        inputs = sources(args.source, args.with_hal)
+        inputs = sources(args.source, args.with_hal, args.with_compat)
         if args.list:
             print(*sorted(inputs), sep="\n")
         else:

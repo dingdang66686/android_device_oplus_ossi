@@ -1,0 +1,10 @@
+odm/etc/init/occe_create.rc	ODM/etc/init/occe_create.rc	f775a2ac7eba7199f1a3d4cb54a070259db5ee21edf6fda0ac158c5456505d49
+odm/etc/init/vendor.oplus.hardware.cryptoeng@1.0-service_FDE.rc	ODM/etc/init/vendor.oplus.hardware.cryptoeng@1.0-service_FDE.rc	79a6504107f903725264351e76768d846bc81810540baa8d7a24348cf708008e
+odm/etc/init/vendor.oplus.hardware.gameopt-service.rc	ODM/etc/init/vendor.oplus.hardware.gameopt-service.rc	16fd17f3e54569690d0858a4364b65bd61d10d31a99ba56a51286afeda9790d3
+odm/etc/vintf/manifest/manifest_sedsnfc_sn100t.xml	ODM/etc/vintf/manifest/manifest_sedsnfc_sn100t.xml	7a6e6508a886a1bf854833b762a7a5b7e73bf535cd5475118a9f6d20e918e5e4
+system/lib/libbase.so	VENDOR/lib/libbase_compat.so	3ca7426669220ffa982e5b756a6b0caa8b71c32dffd80f07ed2d175a8628a737
+system/lib/libsf_cpupolicy.so	SYSTEM/lib/libsf_cpupolicy.so	2db078104788a11a18f8e34cfda70ba07773fa2869eda3ffaa9853d2b495086e
+system/lib64/libbase.so	VENDOR/lib64/libbase_compat.so	67efc0806da51235028ec4effe822797b553e05b9bd91afd7776706395447e94
+system/lib64/libsf_cpupolicy.so	SYSTEM/lib64/libsf_cpupolicy.so	ee9a92a04b6e497eda58c13c869e73bf4a0482416ae95605dd236d0028627e4c
+vendor/etc/init/android.hardware.keymaster@4.1-service.trustonic.rc	VENDOR/etc/init/android.hardware.keymaster@4.1-service.trustonic.rc	c0f3d91c367aca6096619926488a1c44a1360fe2218c709e6ff925cabac789f2
+vendor/lib64/libmtkutils.so	ODM/lib64/libmtkutils.so	55a2870eda78c763b446884833035619aced774cdb10ab18807c9d511b083700

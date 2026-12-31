@@ -61,6 +61,21 @@ def profile(extras):
     return {dest: src for dest, (kind, src) in rows.items() if kind != "exclude"}
 
 
+def stock_compat():
+    """Raw ColorOS inputs used to generate extra Mali-profile files."""
+    rows = {}
+    for line in (HERE / "stock-compat.tsv").read_text().splitlines():
+        src, member, digest = line.split("\t")
+        if (src in rows or not src.startswith(("vendor/", "system/", "odm/"))
+                or ".." in src.split("/") or str(Path(src)) != src
+                or not re.fullmatch("[a-f0-9]{64}", digest)):
+            raise ValueError(f"Unexpected ColorOS input: {src}")
+        rows[src] = member, digest
+    if len(rows) != 10:
+        raise ValueError("Review stock-compat.tsv")
+    return rows
+
+
 def boot_dtb(path):
     # Legacy Android header v2. Skip the page-aligned kernel and ramdisks.
     with path.open("rb") as f:
@@ -84,8 +99,8 @@ def read_member(root, archive, member):
         if archive.getinfo(member).file_size > limit:
             raise ValueError(f"Archive entry too large: {member}")
         return archive.read(member)
-    partition, rel = member.split("/", 1)
-    for name in (member, f"{partition.lower()}/{rel}"):
+    partition, sep, rel = member.partition("/")
+    for name in dict.fromkeys((member, f"{partition.lower()}{sep}{rel}")):
         path = root / name
         if path.is_file() and path.resolve() == path:
             if path.stat().st_size > limit:

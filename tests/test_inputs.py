@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Offline extraction tests. No vendor data, connected device or Android build required."""
+import argparse
 import hashlib
 import io
 from pathlib import Path
@@ -18,6 +19,7 @@ import ossi_inputs
 
 extract = runpy.run_path(HERE / "extract-files.py")
 restore = runpy.run_path(HERE / "restore-inputs.py")
+recover = runpy.run_path(HERE / "recover-extras.py")
 
 
 def archive(names):
@@ -41,6 +43,45 @@ class Inputs(unittest.TestCase):
         self.assertEqual(len(extract["sources"]("stock", with_hal=True)), 6081)
         self.assertEqual(len(extract["sources"]("lineage")), 27)
         self.assertRegex((HERE / "vendor-revision").read_text().strip(), r"^[a-f0-9]{40}$")
+
+    def test_extra_sources(self):
+        files = extract["sources"]("stock", with_hal=True, with_compat=True)
+        self.assertEqual(len(files), 6089)
+        candidates = {"BOOT/dtb", recover["SHIM"]}
+        for group in ("AGATE", "REGDB", "HALS"):
+            candidates.update(recover[group].values())
+        for src, (member, digest) in ossi_inputs.stock_compat().items():
+            self.assertEqual(files[src], digest)
+            candidates.add(member)
+        extras = {d: h for d, (tag, _, h, _) in ossi_inputs.inputs().items() if tag in ("device", "vendor")}
+        self.assertEqual(len(candidates), 23)
+        self.assertEqual(set(ossi_inputs.profile(extras).values()) - candidates, {
+            "ODM/lib/libtinyxml2.so", "ODM/lib64/libtinyxml2.so",
+            "SYSTEM/framework/oplus-ims-aidl.jar", "SYSTEM/priv-app/ImsService/ImsService.apk",
+            "VENDOR/lib64/libpowerhal.so",
+        })
+
+    def test_extra_source_checks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            out = root / "dump"
+            args = argparse.Namespace(output=out, dtb=None, stock=None, regdb=root, hal_build=None,
+                                      agate_vendor=None, shim_from=None, lineage=None)
+            (root / "regulatory.db").write_bytes(b"invalid")
+            self.assertRaisesRegex(ValueError, "Unexpected or duplicate", recover["recover"], args)
+            self.assertFalse(out.exists())
+            (root / "regulatory.db").unlink()
+            (root / "regulatory.db").symlink_to(root / "other")
+            (root / "other").write_bytes(b"invalid")
+            self.assertRaises(FileNotFoundError, recover["recover"], args)
+            self.assertFalse(out.exists())
+            args.dtb = root / "other"
+            self.assertRaisesRegex(ValueError, "DTB table", recover["recover"], args)
+            self.assertFalse(out.exists())
+            out.mkdir()
+            self.assertRaisesRegex(ValueError, "new private", recover["recover"], args)
+            args.output = HERE / "private-dump"
+            self.assertRaisesRegex(ValueError, "outside", recover["recover"], args)
 
     def test_no_private_paths_tracked(self):
         # A source archive need not have a .git directory.

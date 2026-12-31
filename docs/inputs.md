@@ -6,7 +6,9 @@ the private vendor checkout.
 
 The default Mali build needs **two sources**. ColorOS alone supplies 6,121
 destination files. Another 28 come from an existing A317r4 installation or
-its target-files archive. The [Mali list](../mali-inputs.tsv) names every
+its target-files archive. [Recovery from alternative sources](recovery.md)
+can reduce those 28 dependencies to five with the matching additional
+inputs and Android intermediates. The [Mali list](../mali-inputs.tsv) names every
 source and exclusion. If neither that build nor the complete private checkout
 is available, a stock phone alone cannot reproduce this snapshot.
 
