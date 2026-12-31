@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     OPPO K9 Pro (ossi / PEYM00) haptic-feedback customization.
+
+     ============================ Why this file exists ============================
+     The vibrator is a TFA98xx smart-amp driven "LRA" exposed only through OPPO's
+     proprietary AIDL HAL (vendor.oplus.hardware.vibrator-service, backed by
+     libtfavib.so + ALSA pcmC0D9p -> I2S1).  That HAL implements the legacy
+     ColorOS semantics: the basic IVibrator.on(timeout, amplitude) path really
+     drives the amp, but the AOSP IVibrator.perform(effect) path is effectively a
+     no-op on this hardware.  perform() only runs the AAC/RICHTAP looper
+     machinery, which expects /sys/class/leds/vibrator (absent on ossi), and never
+     opens the PCM.  Observed on-device behaviour:
+
+         aidl_vibrator: Vibrator on for timeoutMs: N
+             -> Playing device 9 ... exec command 606      (vibrates)
+         aidl_vibrator: Vibrator perform
+             -> tfavib_looper_stop ...                     (silent)
+
+     AOSP's HapticFeedbackVibrationProvider maps most HapticFeedbackConstants to
+     predefined effects (VibrationEffect.get(EFFECT_TICK), EFFECT_CLICK,
+     EFFECT_HEAVY_CLICK, ...).  Because the HAL advertises
+     supportedEffects=[CLICK, TICK], the framework sends those through
+     perform(), so keyboard taps, back-gesture ticks, nav-bar taps, unlock,
+     etc. are completely silent, while genuine IVibrator.on() vibrations
+     (e.g. long-press power) still work.
+
+     AOSP provides an official OEM hook for exactly this situation:
+     HapticFeedbackCustomization parses this XML (overlaying
+     com.android.internal:R.xml.haptic_feedback_customization) and, when a
+     constant has an entry here, uses it verbatim instead of the predefined
+     effect.  By expressing every constant as a WAVEFORM (one-shot) effect we
+     force the framework's SetAmplitudeVibratorStep, which calls the basic
+     IVibrator.on(timeout, amplitude) path, the one the OPPO HAL actually
+     implements, so the TFA amp is driven and the phone really vibrates.
+
+     ============================ Light / heavy tiering ==========================
+     AOSP's own fallback patterns (config_{virtualKey,longPress,doubleClick,
+     clockTick}VibePattern) only differ in DURATION, not amplitude, so simply
+     disabling the HAL's advertised effects would still flatten the "weight" of
+     the feedback.  To restore the original light/heavy feel we give each
+     semantic tier an explicit AMPLITUDE as well.  The waveform-entry amplitude
+     is an int in 0..255 mapped to the HAL's on() amplitude 0.0..1.0; verified
+     on-device that the HAL honours it (amplitude 60 -> "set amplitude:
+     0.235294", 255 -> "set amplitude: 1").
+
+     Tiers (amplitude / durationMs):
+         TEXTURE  90  / 10   - faintest, scroll/clock/handle ticks
+         TICK    150  / 13   - light, gesture end / context click
+         CLICK   205  / 16   - medium, nav-bar / confirm / toggle-on
+         SUBTLE  110  / 11   - low, toggle-off / threshold-deactivate
+         HEAVY   255  / 30   - strongest, long press / drag start
+         DOUBLE  255  x2     - reject (two full pulses)
+
+     The framework only scales these by the user "haptic feedback intensity"
+     setting relative to the platform default (config_defaultHapticFeedbackIntensity
+     = 2); with intensity 2 the scale factor is 1.0 and the values below are used
+     as-is, and at higher intensities all amplitudes are scaled up uniformly, so
+     the relative light/heavy ordering is preserved.
+
+     Ids are android.view.HapticFeedbackConstants values.
+-->
+<haptic-feedback-constants>
+    <!-- ===== HEAVY tier: amplitude 255 ===== -->
+
+    <!-- LONG_PRESS -->
+    <constant id="0">
+        <vibration-effect><waveform-effect>
+            <waveform-entry amplitude="255" durationMs="30"/>
+        </waveform-effect></vibration-effect>
+    </constant>
+
+    <!-- DRAG_START -->
+    <constant id="25">
+        <vibration-effect><waveform-effect>
+            <waveform-entry amplitude="255" durationMs="26"/>
+        </waveform-effect></vibration-effect>
+    </constant>
+
+    <!-- LONG_PRESS_POWER_BUTTON -->
+    <constant id="10003">
+        <vibration-effect><waveform-effect>
+            <waveform-entry amplitude="255" durationMs="35"/>
+        </waveform-effect></vibration-effect>
+    </constant>
+
+    <!-- ===== DOUBLE tier: two full pulses ===== -->
+
+    <!-- REJECT -->
+    <constant id="17">
+        <vibration-effect><waveform-effect>
+            <waveform-entry amplitude="255" durationMs="18"/>
+            <waveform-entry amplitude="0"   durationMs="80"/>
+            <waveform-entry amplitude="255" durationMs="18"/>
+        </waveform-effect></vibration-effect>
+    </constant>
+
+    <!-- BIOMETRIC_REJECT -->
+    <constant id="10005">
+        <vibration-effect><waveform-effect>
+            <waveform-entry amplitude="255" durationMs="18"/>
+            <waveform-entry amplitude="0"   durationMs="80"/>
+            <waveform-entry amplitude="255" durationMs="18"/>
+        </waveform-effect></vibration-effect>
+    </constant>
+
+    <!-- ===== CLICK tier (medium): amplitude 205 ===== -->
+
+    <!-- VIRTUAL_KEY (nav bar / on-screen keys) -->
+    <constant id="1">
+        <vibration-effect><waveform-effect>
+            <waveform-entry amplitude="205" durationMs="16"/>
+        </waveform-effect></vibration-effect>
+    </constant>
+
+    <!-- CALENDAR_DATE -->
+    <constant id="5">
+        <vibration-effect><waveform-effect>
+            <waveform-entry amplitude="205" durationMs="16"/>
+        </waveform-effect></vibration-effect>
+    </constant>
+
+    <!-- GESTURE_START -->
+    <constant id="12">
+        <vibration-effect><waveform-effect>
+            <waveform-entry amplitude="205" durationMs="16"/>
+        </waveform-effect></vibration-effect>
+    </constant>
+
+    <!-- EDGE_RELEASE -->
+    <constant id="15">
+        <vibration-effect><waveform-effect>
+            <waveform-entry amplitude="205" durationMs="16"/>
+        </waveform-effect></vibration-effect>
+    </constant>
+
+    <!-- CONFIRM -->
+    <constant id="16">
+        <vibration-effect><waveform-effect>
+            <waveform-entry amplitude="205" durationMs="16"/>
+        </waveform-effect></vibration-effect>
+    </constant>
+
+    <!-- SCROLL_ITEM_FOCUS -->
+    <constant id="19">
+        <vibration-effect><waveform-effect>
+            <waveform-entry amplitude="205" durationMs="14"/>
+        </waveform-effect></vibration-effect>
+    </constant>
+
+    <!-- SCROLL_LIMIT -->
+    <constant id="20">
+        <vibration-effect><waveform-effect>
+            <waveform-entry amplitude="205" durationMs="20"/>
+        </waveform-effect></vibration-effect>
+    </constant>
+
+    <!-- BIOMETRIC_CONFIRM (fingerprint / face accepted) -->
+    <constant id="10004">
+        <vibration-effect><waveform-effect>
+            <waveform-entry amplitude="220" durationMs="18"/>
+        </waveform-effect></vibration-effect>
+    </constant>
+
+    <!-- ===== KEYBOARD: tap medium, release light ===== -->
+
+    <!-- KEYBOARD_TAP / KEYBOARD_PRESS -->
+    <constant id="3">
+        <vibration-effect><waveform-effect>
+            <waveform-entry amplitude="200" durationMs="15"/>
+        </waveform-effect></vibration-effect>
+    </constant>
+
+    <!-- KEYBOARD_RELEASE -->
+    <constant id="7">
+        <vibration-effect><waveform-effect>
+            <waveform-entry amplitude="150" durationMs="13"/>
+        </waveform-effect></vibration-effect>
+    </constant>
+
+    <!-- ===== TICK tier (light): amplitude 150 ===== -->
+
+    <!-- CONTEXT_CLICK -->
+    <constant id="6">
+        <vibration-effect><waveform-effect>
+            <waveform-entry amplitude="150" durationMs="13"/>
+        </waveform-effect></vibration-effect>
+    </constant>
+
+    <!-- VIRTUAL_KEY_RELEASE -->
+    <constant id="8">
+        <vibration-effect><waveform-effect>
+            <waveform-entry amplitude="150" durationMs="13"/>
+        </waveform-effect></vibration-effect>
+    </constant>
+
+    <!-- GESTURE_END (back gesture completion) -->
+    <constant id="13">
+        <vibration-effect><waveform-effect>
+            <waveform-entry amplitude="150" durationMs="13"/>
+        </waveform-effect></vibration-effect>
+    </constant>
+
+    <!-- DRAG_CROSSING -->
+    <constant id="11">
+        <vibration-effect><waveform-effect>
+            <waveform-entry amplitude="150" durationMs="15"/>
+        </waveform-effect></vibration-effect>
+    </constant>
+
+    <!-- TOGGLE_ON -->
+    <constant id="21">
+        <vibration-effect><waveform-effect>
+            <waveform-entry amplitude="150" durationMs="14"/>
+        </waveform-effect></vibration-effect>
+    </constant>
+
+    <!-- GESTURE_THRESHOLD_ACTIVATE (back-gesture threshold) -->
+    <constant id="23">
+        <vibration-effect><waveform-effect>
+            <waveform-entry amplitude="150" durationMs="13"/>
+        </waveform-effect></vibration-effect>
+    </constant>
+
+    <!-- SEGMENT_TICK -->
+    <constant id="26">
+        <vibration-effect><waveform-effect>
+            <waveform-entry amplitude="150" durationMs="12"/>
+        </waveform-effect></vibration-effect>
+    </constant>
+
+    <!-- SCROLL_TICK -->
+    <constant id="18">
+        <vibration-effect><waveform-effect>
+            <waveform-entry amplitude="150" durationMs="12"/>
+        </waveform-effect></vibration-effect>
+    </constant>
+
+    <!-- ===== SUBTLE tier: amplitude 110 ===== -->
+
+    <!-- TOGGLE_OFF -->
+    <constant id="22">
+        <vibration-effect><waveform-effect>
+            <waveform-entry amplitude="110" durationMs="11"/>
+        </waveform-effect></vibration-effect>
+    </constant>
+
+    <!-- GESTURE_THRESHOLD_DEACTIVATE -->
+    <constant id="24">
+        <vibration-effect><waveform-effect>
+            <waveform-entry amplitude="110" durationMs="11"/>
+        </waveform-effect></vibration-effect>
+    </constant>
+
+    <!-- ===== TEXTURE tier (faintest): amplitude 90 ===== -->
+
+    <!-- CLOCK_TICK -->
+    <constant id="4">
+        <vibration-effect><waveform-effect>
+            <waveform-entry amplitude="90" durationMs="10"/>
+        </waveform-effect></vibration-effect>
+    </constant>
+
+    <!-- TEXT_HANDLE_MOVE -->
+    <constant id="9">
+        <vibration-effect><waveform-effect>
+            <waveform-entry amplitude="90" durationMs="10"/>
+        </waveform-effect></vibration-effect>
+    </constant>
+
+    <!-- SEGMENT_FREQUENT_TICK -->
+    <constant id="27">
+        <vibration-effect><waveform-effect>
+            <waveform-entry amplitude="90" durationMs="9"/>
+        </waveform-effect></vibration-effect>
+    </constant>
+</haptic-feedback-constants>

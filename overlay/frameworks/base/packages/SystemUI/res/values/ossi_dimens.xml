@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Micrometers per physical pixel, 25400 / 409. -->
+    <item name="pixel_pitch" type="dimen" format="float">62.1</item>
+    <!-- Keep the charging indication above the sensor, retaining land defaults. -->
+    <dimen name="keyguard_indication_margin_bottom">120dp</dimen>
+</resources>

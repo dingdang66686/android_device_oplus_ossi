@@ -1,0 +1,7 @@
+// Static RRO that points the phone app at the MediaTek IMS implementation.
+runtime_resource_overlay {
+    name: "mtk-ims-telephony-overlay",
+    theme: "mtk-ims-telephony-overlay",
+    certificate: "platform",
+    product_specific: true,
+}

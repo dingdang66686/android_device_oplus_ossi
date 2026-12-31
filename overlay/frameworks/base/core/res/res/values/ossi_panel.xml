@@ -1,0 +1,62 @@
+<!-- PEYM00 21061 normal backlight curve. Keep 120 Hz below the panel idle threshold. -->
+<resources>
+    <bool name="config_dozePulsePickup">true</bool>
+    <integer-array name="config_brightnessThresholdsOfPeakRefreshRate">
+        <item>22</item>
+    </integer-array>
+    <integer-array name="config_ambientThresholdsOfPeakRefreshRate">
+        <item>-1</item>
+    </integer-array>
+    <integer name="config_defaultRefreshRateInZone">120</integer>
+    <integer-array name="config_availableColorModes">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+    </integer-array>
+    <integer-array name="config_autoBrightnessLevels">
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>8</item>
+        <item>16</item>
+        <item>36</item>
+        <item>60</item>
+        <item>100</item>
+        <item>260</item>
+        <item>540</item>
+        <item>1000</item>
+        <item>2000</item>
+        <item>3500</item>
+        <item>5900</item>
+        <item>7000</item>
+    </integer-array>
+    <integer-array name="config_autoBrightnessLcdBacklightValues">
+        <item>3</item>
+        <item>5</item>
+        <item>7</item>
+        <item>9</item>
+        <item>20</item>
+        <item>30</item>
+        <item>51</item>
+        <item>51</item>
+        <item>53</item>
+        <item>59</item>
+        <item>72</item>
+        <item>102</item>
+        <item>165</item>
+        <item>217</item>
+        <item>247</item>
+        <item>255</item>
+    </integer-array>
+    <item name="config_screenBrightnessSettingDefaultFloat" format="float" type="dimen">0.18075232</item>
+    <string name="config_dozeComponent" translatable="false">com.android.systemui/com.android.systemui.doze.DozeService</string>
+    <string name="config_dozeDoubleTapSensorType" translatable="false">oplus.sensor.double_tap</string>
+    <string name="config_dozeUdfpsLongPressSensorType" translatable="false">oplus.sensor.udfps_long_press</string>
+    <bool name="config_screen_off_udfps_enabled">true</bool>
+    <bool name="config_screen_off_udfps_default_on">true</bool>
+    <bool name="config_dozeAlwaysOnDisplayAvailable">true</bool>
+    <bool name="config_dozeAlwaysOnEnabled">false</bool>
+    <integer name="config_defaultPeakRefreshRate">120</integer>
+    <integer name="config_defaultRefreshRate">120</integer>
+</resources>

@@ -1,0 +1,30 @@
+#
+# OPPO K9 Pro (ossi, MT6893) recovery init.
+#
+# AOSP/Lineage recovery's init.rc starts with:
+#
+#     import /init.recovery.${ro.hardware}.rc
+#
+# and defaults sys.usb.configfs to 0, i.e. the legacy
+# /sys/class/android_usb/android0 gadget interface. On this platform only the
+# configfs gadget exists: the USB peripheral controller (CONFIG_USB_MTU3) is
+# built into the kernel, CONFIG_USB_CONFIGFS=y and CONFIG_USB_F_FS=y, while the
+# old android_usb bridge is not present. With sys.usb.configfs left at 0 the
+# recovery init.rc rules write to non-existent /sys/class/android_usb nodes, no
+# UDC is ever bound, and the host computer sees no USB device at all.
+#
+# Switching to configfs lets the generic recovery init.rc rules do the work:
+#   * on fs && sys.usb.configfs=1  -> mounts /config, creates usb_gadget/g1 and
+#     the ffs.adb / ffs.fastboot functions and config b.1;
+#   * recovery sets sys.usb.config=adb (userdebug / unlocked bootloader);
+#   * adbd opens /dev/usb-ffs/adb and sets sys.usb.ffs.ready=1;
+#   * sys.usb.config=adb && sys.usb.ffs.ready=1 && sys.usb.configfs=1 binds the
+#     gadget to the UDC named by sys.usb.controller, which init reads from
+#     /sys/class/udc (usb0 on this platform).
+#
+# sys.usb.ffs.aio_compat mirrors the stock vendor USB init and is required by
+# adbd on this kernel.
+
+on init
+    setprop sys.usb.configfs 1
+    setprop sys.usb.ffs.aio_compat 1

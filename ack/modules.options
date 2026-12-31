@@ -1,0 +1,4 @@
+options ossi_dvfsrc ossi_ddr_start=1 ossi_vcore_dynamic=1
+options mali_kbase ossi_eemg_mode=1
+options panfrost ossi_eemg_mode=1
+options ossi_hvfs_policy start=1

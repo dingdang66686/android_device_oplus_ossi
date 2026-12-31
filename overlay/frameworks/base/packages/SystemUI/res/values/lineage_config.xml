@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     OPPO K9 Pro (ossi / PEYM00) SystemUI resource overlay.
+
+     ============================ UDFPS (optical) ============================
+     This is a Goodix G3S under-display optical fingerprint sensor.  The panel
+     is an emissive AMOLED, so "illuminating the sensor" simply means drawing a
+     bright white oval over it - there is no need to darken the rest of the
+     screen and no need to boost the whole panel's backlight.
+
+     History / why this file looks like it does:
+       * An earlier attempt enabled config_udfpsFrameworkDimming (the LineageOS
+         "GHBM" full-screen dim layer) to make the sensor area stand out.  That
+         produced a near-black background ("遮罩/mask") which the user rejected,
+         and the extremely dark frame also broke enrollment.
+       * The vendor userspace wrapper used to write hbm=1 on finger-down, which
+         put the *whole* panel into fingerprint HBM ("全屏点亮/full-screen
+         flash"), also rejected.  It now writes hbm=2: the kernel only emits the
+         uiready notification and keeps the panel at the user's brightness.
+     So the final UX is: screen stays at its normal brightness, and only the
+     white illumination oval under the finger lights up.
+
+     config_udfpsColor must stay OPAQUE WHITE.  UdfpsTouchOverlay.doIlluminate()
+     fills the sensor rect with an oval painted in config_udfpsColor, then
+     UdfpsSurfaceView.drawIlluminationDot() also blits udfps_icon_pressed.png
+     on top.  In stock LineageOS udfps_icon_pressed.png is only a 1x1 fully
+     transparent placeholder, so this oval is the *only* illumination; with a
+     transparent color the sensor sees nothing and every capture fails.
+-->
+<resources>
+    <!-- Color of the UDFPS pressed view: opaque white = the illumination oval -->
+    <color name="config_udfpsColor">#ffffffff</color>
+
+    <!-- No framework dim layer: the user wants the screen at its normal
+         brightness with only the sensor area lit (see the banner comment). -->
+    <bool name="config_udfpsFrameworkDimming">false</bool>
+
+    <!-- Unused while config_udfpsFrameworkDimming is false (kept so a future
+         switch back has a sane, non-black LUT). -->
+    <string-array name="config_udfpsDimmingBrightnessAlphaArray" translatable="false">
+        <item>0,240</item>
+        <item>2047,240</item>
+        <item>4095,240</item>
+    </string-array>
+</resources>

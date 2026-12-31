@@ -1,0 +1,8 @@
+# The factory PQ service polls a vendor DRM ioctl absent on this kernel.
+# Keep panel presets under the MT6893 DRM and HWC implementation.
+service pq-2-2 /vendor/bin/hw/vendor.mediatek.hardware.pq@2.2-service
+    class main
+    user system
+    group system graphics
+    capabilities SYS_NICE
+    disabled

@@ -1,0 +1,54 @@
+# Local build / work artifacts (not for publication)
+out/
+local_manifests/
+
+# Editor / backup leftovers
+*.bak
+*.orig
+*.rej
+*~
+proprietary-files.txt.bak_pre_odmsuffix
+proprietary-files.txt.orig
+
+# Mac / Windows noise
+.DS_Store
+Thumbs.db
+
+# Local build inputs and generated payloads. Keep sources and file lists.
+__pycache__/
+*.pyc
+*.so
+*.ko
+*.o
+*.a
+*.apk
+*.apex
+*.jar
+*.img
+*.bin
+*.p7s
+*.wa
+*.db
+*.zip
+*.pem
+*.pk8
+*.p12
+*.jks
+*.keystore
+*.key
+adbkey*
+adb.pub
+*.log
+/prebuilts/
+/vkprobe/docs/
+/ack/ramdisk/android-init
+/ack/ramdisk/ossi-thermal
+/ack/ramdisk/ossi-vibrator
+/ack/ramdisk/wpa_supplicant_mainline
+/ack/board/mt6893-ossi.dts
+/ack/ramdisk/tfavib_platform.config
+/odm/etc/init/
+
+# Stock permissions and NFC metadata are hash-pinned inputs.
+/odm/etc/permissions/
+/prebuilt/

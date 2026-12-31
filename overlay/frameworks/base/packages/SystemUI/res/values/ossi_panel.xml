@@ -1,0 +1,6 @@
+<resources>
+    <bool name="doze_display_state_supported">true</bool>
+    <bool name="doze_suspend_display_state_supported">true</bool>
+    <bool name="doze_double_tap_proximity_check">true</bool>
+    <bool name="doze_long_press_proximity_check">true</bool>
+</resources>

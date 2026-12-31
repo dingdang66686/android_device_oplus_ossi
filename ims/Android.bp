@@ -1,0 +1,214 @@
+// MediaTek IMS stack ported from the stock ColorOS 13.1 (Android 13) system
+// image.
+//
+// The stock ImsService APK is a privileged app that declares
+// android:sharedUserId="android.uid.phone". It therefore has to be signed with
+// the same key as com.android.phone (the LineageOS platform key), otherwise the
+// package manager refuses the shared UID at boot. android_app_import with
+// certificate: "platform" re-signs the prebuilt with that key.
+//
+// The MTK jars below were boot classpath jars on the stock image (see
+// /system/etc/classpaths/bootclasspath.pb) and are referenced by ImsService
+// without any <uses-library> declaration, so they must be kept on the boot
+// classpath. They are prebuilt dex jars, hence dex_import.
+
+// MTK shared utility framework jars (OperatorCustomizationFactoryLoader etc.).
+dex_import {
+    name: "mediatek-common",
+    jars: ["mediatek-common.jar"],
+    stem: "mediatek-common",
+}
+
+// MTK IMS core framework.
+dex_import {
+    name: "mediatek-ims-base",
+    jars: ["mediatek-ims-base.jar"],
+    stem: "mediatek-ims-base",
+}
+
+dex_import {
+    name: "mediatek-ims-common",
+    jars: ["mediatek-ims-common.jar"],
+    stem: "mediatek-ims-common",
+}
+
+// MTK telephony base framework (MtkImsCallSession, MtkSubscriptionManager,
+// IMtkPhoneSubInfoEx, ...).
+dex_import {
+    name: "mediatek-telephony-base",
+    jars: ["mediatek-telephony-base.jar"],
+    stem: "mediatek-telephony-base",
+}
+
+// Optional IMS plugin implementation. The stock ImsService loads this jar at
+// runtime with its own PathClassLoader (com.mediatek.ims.plugin.ExtensionFactory),
+// so it must be installed to /system/framework but NOT listed in
+// PRODUCT_BOOT_JARS: having it on the boot classpath as well splits its outer
+// and anonymous inner classes across two class loaders, which Android 14 rejects
+// with an IllegalAccessError and which aborts every outgoing IMS call.
+dex_import {
+    name: "mediatek-ims-extension-plugin",
+    jars: ["mediatek-ims-extension-plugin.jar"],
+    stem: "mediatek-ims-extension-plugin",
+}
+
+// android.telephony.ims.aidl.IImsRil / IImsRilInd, the OPPO/MTK AIDL used by
+// the stock ImsService to talk to the IMS RIL. AOSP 14 no longer ships these
+// (they lived in oplus-framework.jar, which cannot be used wholesale because it
+// overrides AOSP framework packages). This jar contains only those classes,
+// extracted from the stock oplus-framework.jar.
+dex_import {
+    name: "oplus-ims-aidl",
+    jars: ["oplus-ims-aidl.jar"],
+    stem: "oplus-ims-aidl",
+}
+
+// Stock MediaTek IMS app (com.mediatek.ims), re-signed with the platform key so
+// it can share android.uid.phone with com.android.phone.
+android_app_import {
+    name: "ImsService",
+    apk: "ImsService.apk",
+    certificate: "platform",
+    privileged: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+// Privileged permission allowlist for com.mediatek.ims.
+prebuilt_etc {
+    name: "privapp-permissions-com.mediatek.ims",
+    src: "configs/privapp-permissions-com.mediatek.ims.xml",
+    sub_dir: "permissions",
+    filename_from_src: true,
+}
+
+// allow-ignore-location-settings for the IMS app.
+prebuilt_etc {
+    name: "com.mediatek.ims.config",
+    src: "configs/com.mediatek.ims.config.xml",
+    sub_dir: "sysconfig",
+    filename_from_src: true,
+}
+
+// ---------------------------------------------------------------------------
+// MediaTek IMS / video-telephony native libraries.
+//
+// On the stock ColorOS image these lived in /system/lib64. They are referenced
+// by the stock ImsService APK (System.loadLibrary("mtk_vt_wrapper")) and by the
+// IMS framework for VoLTE / ViLTE media. The AOSP /system rebuild does not
+// contain them, so they are shipped here as system prebuilts. libmtk_vt_wrapper
+// and libmtk_vt_service pull in the MTK media helpers (libsource/libsink/...),
+// all provided alongside.
+//
+// The phone process (which hosts com.mediatek.ims) is 64-bit only, so a single
+// 64-bit build is enough.
+// ---------------------------------------------------------------------------
+cc_prebuilt_library_shared {
+    name: "libmtk_vt_wrapper",
+    srcs: ["lib64/libmtk_vt_wrapper.so"],
+    compile_multilib: "64",
+    strip: { none: true },
+    check_elf_files: false,
+}
+
+cc_prebuilt_library_shared {
+    name: "libmtk_vt_service",
+    srcs: ["lib64/libmtk_vt_service.so"],
+    compile_multilib: "64",
+    strip: { none: true },
+    check_elf_files: false,
+}
+
+cc_prebuilt_library_shared {
+    name: "libimsma",
+    srcs: ["lib64/libimsma.so"],
+    compile_multilib: "64",
+    strip: { none: true },
+    check_elf_files: false,
+}
+
+cc_prebuilt_library_shared {
+    name: "libimsma_rtp",
+    srcs: ["lib64/libimsma_rtp.so"],
+    compile_multilib: "64",
+    strip: { none: true },
+    check_elf_files: false,
+}
+
+cc_prebuilt_library_shared {
+    name: "libimsma_adapt",
+    srcs: ["lib64/libimsma_adapt.so"],
+    compile_multilib: "64",
+    strip: { none: true },
+    check_elf_files: false,
+}
+
+cc_prebuilt_library_shared {
+    name: "libimsma_socketwrapper",
+    srcs: ["lib64/libimsma_socketwrapper.so"],
+    compile_multilib: "64",
+    strip: { none: true },
+    check_elf_files: false,
+}
+
+cc_prebuilt_library_shared {
+    name: "libvcodec_cap",
+    srcs: ["lib64/libvcodec_cap.so"],
+    compile_multilib: "64",
+    strip: { none: true },
+    check_elf_files: false,
+}
+
+cc_prebuilt_library_shared {
+    name: "libvcodec_capenc",
+    srcs: ["lib64/libvcodec_capenc.so"],
+    compile_multilib: "64",
+    strip: { none: true },
+    check_elf_files: false,
+}
+
+cc_prebuilt_library_shared {
+    name: "libcomutils",
+    srcs: ["lib64/libcomutils.so"],
+    compile_multilib: "64",
+    strip: { none: true },
+    check_elf_files: false,
+}
+
+cc_prebuilt_library_shared {
+    name: "libsignal_mtk",
+    stem: "libsignal",
+    srcs: ["lib64/libsignal.so"],
+    compile_multilib: "64",
+    strip: { none: true },
+    check_elf_files: false,
+}
+
+cc_prebuilt_library_shared {
+    // Renamed from "libsink": A17/LineageOS 24 ships external/rust/beto-rust
+    // which defines a rust module also named "libsink", which makes Soong's
+    // prebuilt_select mutator panic (rust vs cc). Keep the installed soname.
+    name: "libsink_mtk",
+    stem: "libsink",
+    srcs: ["lib64/libsink.so"],
+    compile_multilib: "64",
+    strip: { none: true },
+    check_elf_files: false,
+}
+
+cc_prebuilt_library_shared {
+    name: "libsource",
+    srcs: ["lib64/libsource.so"],
+    compile_multilib: "64",
+    strip: { none: true },
+    check_elf_files: false,
+}
+
+cc_prebuilt_library_shared {
+    name: "libvt_avsync",
+    srcs: ["lib64/libvt_avsync.so"],
+    compile_multilib: "64",
+    strip: { none: true },
+    check_elf_files: false,
+}

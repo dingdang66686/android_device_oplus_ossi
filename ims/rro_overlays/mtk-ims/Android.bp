@@ -1,0 +1,8 @@
+// Static RRO that makes the framework advertise VoLTE availability on this
+// device (MTK modem + MTK IMS).
+runtime_resource_overlay {
+    name: "mtk-ims-overlay",
+    theme: "mtk-ims-overlay",
+    certificate: "platform",
+    product_specific: true,
+}

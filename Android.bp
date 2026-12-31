@@ -1,0 +1,351 @@
+soong_namespace {
+}
+
+// Stock ColorOS 13.1 vendor HAL libraries whose AOSP Android 14 rebuilds are
+// ABI-incompatible with the MTK proprietary blobs:
+//   * libsensorndkbridge: A14 switched convertToSensorEvent() from HIDL to AIDL,
+//     so the MTK camera/GPS/pq blobs cannot resolve the HIDL symbol.
+//   * libwifi-hal: the AOSP stub does not export the MTK vendor function table
+//     (getHalInfo/wifi_get_cmd), so the WiFi HAL fails to init.
+//
+// These are provided as Soong prebuilts that pair with (and `prefer` over) the
+// AOSP source modules via `source_module_name`. This makes Soong disable the
+// AOSP modules' install rules, avoiding the PRODUCT_COPY_FILES /
+// installs-lineage_ossi.mk "overriding commands" collision.
+cc_prebuilt_library_shared {
+    name: "libsensorndkbridge_stock",
+    source_module_name: "libsensorndkbridge",
+    stem: "libsensorndkbridge",
+    prefer: true,
+    strip: { none: true },
+    check_elf_files: false,
+    vendor: true,
+    compile_multilib: "both",
+    arch: {
+        arm: {
+            srcs: ["compat_libs/vendor/lib/libsensorndkbridge.so"],
+        },
+        arm64: {
+            srcs: ["compat_libs/vendor/lib64/libsensorndkbridge.so"],
+        },
+    },
+}
+
+// Re-exports the legacy BoringSSL symbol `sk_dup`, which newer BoringSSL
+// (AOSP Android 14) renamed to `OPENSSL_sk_dup` and no longer exports. The
+// stock MTK wpa_supplicant blob was built against the old symbol name and
+// otherwise fails to link. It is wired into that one binary via a patchelf
+// DT_NEEDED entry (see compat_libs.mk), so no other process is affected.
+cc_library_shared {
+    name: "libwpa_sk_dup_compat",
+    vendor: true,
+    compile_multilib: "64",
+    srcs: ["wpa_compat/sk_dup_compat.c"],
+    cflags: ["-Wall"],
+    shared_libs: ["libcrypto"],
+    stl: "none",
+}
+
+// Re-exports the plain-C `SetTaskProfiles` symbol that A17 libprocessgroup
+// dropped (it only keeps the C++ span / initializer_list overloads now). The
+// stock MTK hwcomposer.mt6893 blob references the removed plain-C symbol, so
+// dlopen() of the blob otherwise fails with
+// `cannot locate symbol "SetTaskProfiles" referenced by hwcomposer.mt6893.so`
+// and the composer service never brings the display up. It is made a DT_NEEDED
+// entry of just that blob by processgroup_compat/patch_consumers.sh, so the
+// AOSP libprocessgroup is left untouched and no other process is affected.
+cc_library_shared {
+    name: "libprocessgroup_compat",
+    vendor: true,
+    compile_multilib: "64",
+    srcs: ["processgroup_compat/SetTaskProfiles_compat.c"],
+    cflags: ["-Wall"],
+    stl: "none",
+}
+
+cc_prebuilt_library_shared {
+    name: "libwifi-hal_stock",
+    source_module_name: "libwifi-hal",
+    stem: "libwifi-hal",
+    prefer: true,
+    strip: { none: true },
+    check_elf_files: false,
+    vendor: true,
+    compile_multilib: "64",
+    arch: {
+        arm64: {
+            srcs: ["compat_libs/vendor/lib64/libwifi-hal.so"],
+        },
+    },
+}
+
+// Stock ColorOS 13.1 (A13) libtinyxml2, i.e. tinyxml2 9.0.0. The A17 rebuild is
+// tinyxml2 11.0.0, whose XMLDocument grew by ~0x80 bytes: MemPool/DynArray
+// switched their internal counters from `int` to `size_t` (see the class layout
+// diff in tinyxml2.h), so every MemPoolT embedded in XMLDocument is 16 bytes
+// larger. The MTK/OPLUS A13 vendor blobs that parse XML (vendor.mediatek.*.pq,
+// audio.primary.mt6893, libpowerhal, librt_extamp_intf, dconfig, lights) size
+// their *stack* XMLDocument from the 9.0.0 header and then let this library
+// construct it, so the 11.0.0 ctor zero-writes past the end of the object and
+// destroys the caller's saved callee-saved registers. On pq-2-2 this zeroed the
+// saved x24 (the `this` pointer) in loadPqparamMappingCoefficient, and the
+// subsequent NULL loadPqparamTable -> memcpy(0x3e4) crashed the service.
+//
+// Installed to /odm (NOT as a `source_module_name` override of `libtinyxml2`):
+//   * Overriding the module would replace the AOSP *system* variant too, and
+//     with it the module's `export_include_dirs: ["."]`. A17 system consumers
+//     that compile against `<tinyxml2.h>` (libeffectsconfig, libcameraservice,
+//     libinput, base jni) would then fail with "'tinyxml2.h' file not found".
+//   * The `[vendor]` linker section searches /odm/${LIB} before /vendor/${LIB},
+//     so the stock MTK/OPLUS blobs load the 9.0.0 library from /odm while the
+//     A17 system consumers keep the untouched A17 lib + header. This is the same
+//     /odm-shadowing mechanism the stock PQ libs use (the composer libs used to
+//     rely on it too, until their /odm prebuilts were removed -- see below).
+// Only the vendor-facing consumers see 9.0.0; the changed XMLDocument members
+// are tail MemPools touched exclusively by out-of-line library code, so the
+// A17 built vendor consumers (e.g. the AOSP audio HAL) remain compatible.
+cc_prebuilt_library_shared {
+    name: "libtinyxml2_stock",
+    stem: "libtinyxml2",
+    strip: { none: true },
+    check_elf_files: false,
+    device_specific: true,
+    compile_multilib: "both",
+    arch: {
+        arm: {
+            srcs: ["compat_libs/vendor/lib/libtinyxml2.so"],
+        },
+        arm64: {
+            srcs: ["compat_libs/vendor/lib64/libtinyxml2.so"],
+        },
+    },
+}
+
+// Stock ColorOS 13.1 (A13) libmtkutils, with its exported AOSP-internal
+// `android::*` symbols localized.
+//
+// libmtkutils is an MTK utility library that was statically linked against the
+// A13 libutils/libbinder/libbase and, as a side effect, re-exports 500+ of their
+// `android::*` symbols. On the A17 platform those symbols collide with the A17
+// libbinder/libutils that are also loaded into every consumer process. The
+// dynamic linker resolves the undefined references of *other* libraries (e.g.
+// the A17 libbinder, whose static initializers run first) to the first
+// definition in the global search group, i.e. to libmtkutils. Because the A13
+// and A17 layouts of SharedBuffer/String16/... differ, libbinder then crashes:
+//
+//   SIGSEGV, fault addr in a read-only page
+//   #00 libmtkutils.so  android::SharedBuffer::acquire() const
+//   #01 libbinder.so    _GLOBAL__sub_I_IClientCallback.cpp
+//
+// mtkfusionrild (the MTK RIL daemon) loads libmtkutils via librilfusion →
+// libmtkrilutils, so it died on startup, taking the whole telephony stack with
+// it (`init.svc.vendor.ril-daemon-mtk = stopped`, missing `phone` /
+// `telephony.registry`, com.android.phone ANR loop).
+//
+// Fix: rewrite the `.dynsym` binding of the 257 symbols that libmtkutils exports
+// AND the A17 libbinder/libutils export to STB_LOCAL (see
+// rild_compat/patch_libmtkutils.py + rild_compat/conflict_syms.txt). bionic's
+// symbol lookup skips STB_LOCAL entries, so the A17 libraries become the sole
+// providers of those symbols while libmtkutils keeps using its own copies
+// internally (it has no dynamic relocations against them — the references are
+// direct calls). MTK's own `*_mm` symbol variants are left intact.
+//
+// Installed to /odm (NOT a `source_module_name` override of `libmtkutils`):
+// the auto-generated vendor module owns /vendor/lib64/libmtkutils.so, and the
+// `[vendor]` linker section searches /odm/${LIB} before /vendor/${LIB}, so only
+// the patched library is loaded. The A13 blob is 64-bit only.
+cc_prebuilt_library_shared {
+    name: "libmtkutils_stock",
+    stem: "libmtkutils",
+    strip: { none: true },
+    check_elf_files: false,
+    device_specific: true,
+    compile_multilib: "64",
+    arch: {
+        arm64: {
+            srcs: ["compat_libs/vendor/lib64/libmtkutils.so"],
+        },
+    },
+}
+
+// Stock ODM NXP eSE SPI transport. The AOSP source module
+// (hardware/nxp/secure_element) does not export the legacy global `Mutex`
+// symbols (`_ZN5MutexC1Ev` etc.) that the ODM secure_element HAL
+// (android.hardware.secure_element@1.2-service) references; the stock blob
+// bundles them. Without this override the ODM eSE HAL fails to link and no
+// `eSE1` reader is ever registered, which makes com.android.se retry forever.
+cc_prebuilt_library_shared {
+    name: "ese_spi_nxp_stock",
+    source_module_name: "ese_spi_nxp",
+    stem: "ese_spi_nxp",
+    prefer: true,
+    strip: { none: true },
+    check_elf_files: false,
+    vendor: true,
+    compile_multilib: "both",
+    arch: {
+        arm: {
+            srcs: ["compat_libs/vendor/lib/ese_spi_nxp.so"],
+        },
+        arm64: {
+            srcs: ["compat_libs/vendor/lib64/ese_spi_nxp.so"],
+        },
+    },
+}
+
+// Composer: use the AOSP `vendor: true` android.hardware.graphics.composer@2.3
+// service and its AOSP A17 interface / -resources libraries -- the stock ColorOS
+// 13.1 service + A13 libraries are NOT shipped as prebuilts anymore.
+//
+// The AOSP service drives the stock MTK hwcomposer.mt6893 blob fine. An earlier
+// bring-up concluded the opposite ("the A17 service does not drive the MTK blob,
+// the display never comes up"), but that was a misdiagnosis: the stock A13
+// composer_a13_* libraries installed to /odm were shadowing the A17 ones at
+// runtime, so the AOSP service failed to link
+// `ComposerHandleImporter::ComposerHandleImporter()` (present in the A17
+// -resources lib, absent from the A13 one) and crash-looped. With the A13 libs
+// out of the way the AOSP service + A17 libs bring the display up normally.
+//
+// The A13 -resources rebuild indeed switched from the graphics.mapper HIDL
+// interfaces to libui, but the MTK hwcomposer.mt6893 blob does not consume the
+// composer -resources libs at all (it links only graphics.mapper@2.0/2.1/4.0,
+// libgralloc_extra, vendor.mediatek.hardware.composer_ext@1.0 and
+// libcomposer_ext), so that ABI change is irrelevant to it.
+//
+// The service and its dependencies are requested in k9_a17_compat.mk; the AOSP
+// A17 interface + -resources vendor libs install to /vendor/lib64.
+
+// MTK graphics: the vendor sets ro.hardware.egl=meow but ships only the combined
+// blob libGLES_mali.so (which exports the full EGL + GLES entry points); there is
+// no libEGL_meow.so / libGLESv1_CM_meow.so / libGLESv2_meow.so. Android's libEGL
+// loader (frameworks/native Loader.cpp) constructs the driver names from
+// ro.hardware.egl, so without those names the EGL connection has a null dispatch
+// and surfaceflinger/zygote segfault in eglGetDisplay(). Provide the expected
+// names as symlinks to the combined Mali blob.
+install_symlink {
+    name: "libEGL_meow_symlink",
+    vendor: true,
+    installed_location: "lib64/egl/libEGL_meow.so",
+    symlink_target: "libGLES_mali.so",
+}
+install_symlink {
+    name: "libGLESv1_CM_meow_symlink",
+    vendor: true,
+    installed_location: "lib64/egl/libGLESv1_CM_meow.so",
+    symlink_target: "libGLES_mali.so",
+}
+install_symlink {
+    name: "libGLESv2_meow_symlink",
+    vendor: true,
+    installed_location: "lib64/egl/libGLESv2_meow.so",
+    symlink_target: "libGLES_mali.so",
+}
+install_symlink {
+    name: "libEGL_meow_32_symlink",
+    vendor: true,
+    installed_location: "lib/egl/libEGL_meow.so",
+    symlink_target: "libGLES_mali.so",
+}
+install_symlink {
+    name: "libGLESv1_CM_meow_32_symlink",
+    vendor: true,
+    installed_location: "lib/egl/libGLESv1_CM_meow.so",
+    symlink_target: "libGLES_mali.so",
+}
+install_symlink {
+    name: "libGLESv2_meow_32_symlink",
+    vendor: true,
+    installed_location: "lib/egl/libGLESv2_meow.so",
+    symlink_target: "libGLES_mali.so",
+}
+
+// ---------------------------------------------------------------------------
+// A17 / MTK-4.19 vendor compatibility.
+//
+// The AOSP source modules are kept as-is; only the small number of stock MTK
+// blobs that reference symbols A17 removed are patched. See k9_a17_compat.mk
+// and libbase_compat/patch_consumers.sh.
+//
+//   * libdmabufheap: the A17 rebuild only knows the /dev/dma_heap uapi, which
+//     MTK 4.19 does not have. Rather than shipping the stock blob, the device
+//     tree opts in to the upstream ION fallback with
+//     `$(call soong_config_set_bool,libion,legacy_impl,true)` (device.mk),
+//     which builds libdmabufheap's *legacy* /dev/ion implementation.
+//   * libbase: A17 changed Trim()/Basename()/WriteStringToFd() from std::string
+//     to std::string_view, dropping the old mangled symbols a handful of stock
+//     blobs still reference. Those blobs get a DT_NEEDED on libbase_compat.so
+//     (patched in-place by libbase_compat/patch_consumers.sh); the AOSP libbase
+//     itself is left untouched.
+// ---------------------------------------------------------------------------
+
+// Pull the A17 vendor variants of these `vendor_available` AOSP libraries into
+// the vendor image. Stock MTK / OPLUS blobs need them at runtime in the vendor
+// namespace, but nothing else in the vendor image links them, so Soong builds
+// the vendor variants but never installs them:
+//
+//   * libssl               -> mnld, mtk_agpsd,
+//                             vendor.oplus.hardware.cryptoeng@1.0-service
+//   * libwifi-system-iface -> android.hardware.wifi@1.0-service-lazy
+//
+// (libcrypto is already pulled in transitively by libwpa_sk_dup_compat.)
+// The library itself is an empty stub; only its shared_libs matter.
+cc_library_shared {
+    name: "libk9_vendor_compat_deps",
+    vendor: true,
+    srcs: ["k9_vendor_compat_deps.cpp"],
+    cflags: ["-Wall"],
+    shared_libs: [
+        "libssl",
+        "libwifi-system-iface",
+    ],
+    stl: "none",
+}
+
+// Bring-up: extend the A17 framework compatibility matrix with the HAL
+// instances that the stock ColorOS 13.1 (A13) vendor/odm images provide but
+// which the A17 framework no longer lists (MTK/OPLUS/QTI vendor HALs plus a
+// few dropped AOSP HIDL HALs). Installed to /product/etc/vintf/; checkvintf
+// merges it with the platform matrices. Paired with target-level 7 in
+// manifest.xml and PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false.
+vintf_compatibility_matrix {
+    name: "framework_compatibility_matrix.ossi.xml",
+    stem: "compatibility_matrix.ossi.xml",
+    srcs: ["compatibility_matrix.ossi.xml"],
+    product_specific: true,
+}
+
+filegroup {
+    name: "ossi_ack_composer",
+    srcs: ["ack/ramdisk/hwcomposer.mt6893.so"],
+    visibility: ["//vendor:__subpackages__"],
+}
+
+filegroup {
+    name: "ossi_ack_thermal",
+    srcs: ["ack/ramdisk/ossi-thermal"],
+    visibility: ["//vendor:__subpackages__"],
+}
+
+filegroup {
+    name: "ossi_ack_vibrator",
+    srcs: ["ack/ramdisk/ossi-vibrator"],
+    visibility: ["//vendor:__subpackages__"],
+}
+
+filegroup {
+    name: "ossi_ack_gles",
+    srcs: ["ack/gpu/mali/egl/libGLES_mali.so"],
+    visibility: ["//vendor:__subpackages__"],
+}
+
+filegroup {
+    name: "ossi_ack_gpud",
+    srcs: ["ack/gpu/mali/libgpud.so"],
+    visibility: ["//vendor:__subpackages__"],
+}
+
+filegroup {
+    name: "ossi_ack_vulkan",
+    srcs: ["ack/gpu/mali/vulkan.mali.so"],
+    visibility: ["//vendor:__subpackages__"],
+}

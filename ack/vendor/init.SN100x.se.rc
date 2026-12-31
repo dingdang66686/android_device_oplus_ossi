@@ -1,0 +1,3 @@
+# ueventd sets /dev/p73 ownership.
+on post-fs-data
+    mkdir /data/vendor/secure_element 0770 secure_element secure_element

@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: Apache-2.0
+# Let recovery's standard USB actions select adb, sideload or fastbootd.
+on init
+    setprop sys.usb.configfs 1
+    setprop sys.usb.controller 11201000.usb0
+    start watchdogd
+
+service watchdogd /system/bin/watchdogd 5 55
+    user root
+    class core
+    disabled
+    shutdown critical
+    restart_period 2

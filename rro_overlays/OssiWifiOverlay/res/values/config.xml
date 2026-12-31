@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <!-- gen4m supports disconnected preferred network offload via nl80211. -->
+    <bool name="config_wifi_background_scan_support">true</bool>
+    <!-- Android 17 Wi-Fi APEX compatibility. -->
+    <bool name="config_wifiMainlineSupplicantEnabled">true</bool>
+</resources>

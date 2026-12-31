@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: The LineageOS Project
+# SPDX-License-Identifier: Apache-2.0
+#
+# The AOSP reference RIL daemon (`rild`, pulled in by full_base_telephony.mk)
+# is not used on this MediaTek platform: the modem is driven by
+# vendor.ril-daemon-mtk (mtkfusionrild + libmtk-ril.so). The stock service is
+# nevertheless installed via telephony_vendor.mk, and it crash-loops because it
+# cannot resolve mtk-ril.so. Mask it (this file is installed to /odm/etc/init,
+# which init parses after /vendor/etc/init, so `override` wins).
+service vendor.ril-daemon /vendor/bin/hw/rild
+    class main
+    user radio
+    group radio cache inet misc audio log readproc wakelock
+    capabilities BLOCK_SUSPEND NET_ADMIN NET_RAW
+    disabled
+    override

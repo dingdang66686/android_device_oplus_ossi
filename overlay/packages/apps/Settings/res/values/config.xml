@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     OPPO K9 Pro (ossi / PEYM00) Settings resource overlay.
+
+     ========================== Refresh rate ==========================
+     This panel (HWC) exposes two display modes at the *same* resolution
+     (1080x2400): 60 Hz and 120 Hz.  So an app can be shown at 60 or 120 Hz,
+     but there is no second resolution to switch to (which is why AOSP /
+     LineageOS offer no "resolution" setting here - both modes are 1080x2400).
+
+     LineageOS ships three refresh-rate preferences in
+     packages/apps/Settings/res/xml/display_settings.xml, each gated behind a
+     resource switch that defaults to "false":
+
+       - max_refresh_rate  (ListPreference, PeakRefreshRateListPreferenceController)
+             -> config_show_peak_refresh_rate_switch   (lineage_config.xml)
+       - min_refresh_rate  (ListPreference, MinRefreshRatePreferenceController)
+             -> config_show_min_refresh_rate_switch    (lineage_config.xml)
+       - peak_refresh_rate (SwitchPreference, PeakRefreshRatePreferenceController)
+             -> config_show_smooth_display             (AOSP config.xml)
+
+     Enable the "Maximum refresh rate" drop-down (60 Hz / 120 Hz / adaptive).
+     We deliberately leave config_show_smooth_display and
+     config_show_min_refresh_rate_switch off: both the max_refresh_rate list and
+     the peak_refresh_rate switch write the *same* Settings.System
+     PEAK_REFRESH_RATE value, so showing both would create two duplicate,
+     mutually-clobbering controls on the Display screen.
+-->
+<resources>
+    <!-- Show the "Maximum refresh rate" list (60 Hz / 120 Hz) in Display settings. -->
+    <bool name="config_show_peak_refresh_rate_switch">true</bool>
+
+    <!-- ========================== Face enrollment ==========================
+         The stock OPPO face HAL (vendor.oplus.hardware.biometrics.face@1.0)
+         owns the front camera and renders its own preview: it expects the
+         framework's face enrollment to hand it a preview Surface, and it opens
+         the camera itself.  With the LineageOS default of "false" Settings opens
+         the camera directly and FaceEnrollPreviewFragment never builds
+         mPreviewSurface, so FaceEnrollEnrolling.getSidecar() passes a null
+         surface to the HAL.  The HAL then aborts enroll with
+         "previewSurface is null!!" and never delivers any progress callback,
+         which is why the enrollment screen shows a live preview but the
+         progress never advances. -->
+    <bool name="config_face_enroll_hal_owns_camera">true</bool>
+    <!-- The PEYM00 face HAL opens a 1024x768 preview and a separate 640x480 stream. -->
+    <integer name="face_preview_width">1024</integer>
+    <integer name="face_preview_height">768</integer>
+</resources>

@@ -1,0 +1,4 @@
+# ueventd sets /dev/nq-nci ownership.
+on post-fs-data
+    mkdir /data/vendor/nfc 0770 nfc nfc
+    mkdir /data/vendor/nfc/param 0770 nfc nfc
