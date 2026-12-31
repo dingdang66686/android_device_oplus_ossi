@@ -6,7 +6,9 @@ the private vendor checkout.
 
 The default Mali build needs **two sources**. ColorOS alone supplies 6,121
 destination files. Another 28 come from an existing A317r4 installation or
-its target-files archive. [Recovery from alternative sources](recovery.md)
+its target-files archive. For a verified copy of the matching full
+[OTA package](ota-inputs.md), extract a private input directory first.
+[Recovery from alternative sources](recovery.md)
 can reduce those 28 dependencies to three with the matching additional
 inputs and Android intermediates. The [Mali list](../mali-inputs.tsv) names every
 source and exclusion. If neither that build nor the complete private checkout
@@ -25,7 +27,7 @@ to the directories named by the shell variables.
 | Variable | Contents |
 | --- | --- |
 | STOCK | Extracted PEYM00_13.1.0.254(CN01) partitions under system/, system_ext/, vendor/ and odm/. The OTA identifier is PEYM00_11.F.31_2310_202604021750. |
-| LINEAGE_FILES | Extracted A317r4 system/, vendor/ and odm/ files plus one of boot.img, recovery.img or BOOT/dtb. Alternatively set this variable to the matching target-files ZIP. An OTA ZIP has a different layout. |
+| LINEAGE_FILES | Extracted A317r4 system/, vendor/ and odm/ files plus one of boot.img, recovery.img or BOOT/dtb. Alternatively set this variable to the matching target-files ZIP. For the signed full OTA use [extract-ota.py](ota-inputs.md) first. |
 
 An unpacked system partition may contain a second system directory. Align
 the layout with the paths printed by the following commands. No device
