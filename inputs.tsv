@@ -1,6 +1,5 @@
 device/oplus/ossi/ack/board/mt6893-ossi.dts	device	device/oplus/ossi/ack/board/mt6893-ossi.dts	f1c6dbd67844e5b6a4580872aacdf5ed0b1a2a105ab95b9a75429fdc6ebfee75	0o644
 device/oplus/ossi/ack/gpu/mali/egl/libGLES_mali.so	device	device/oplus/ossi/ack/gpu/mali/egl/libGLES_mali.so	3c2ea209c25cd2f3d20401cda59265a84bf61167d7bbf0f263d28fcdcb82d331	0o644
-device/oplus/ossi/ack/gpu/mali/egl/libgpud_shim.so	device	device/oplus/ossi/ack/gpu/mali/egl/libgpud_shim.so	9b72782aabc1e0b7e6efc230f914fcd8465fc19da7f099887ed82533a973da8c	0o755
 device/oplus/ossi/ack/gpu/mali/libgpud.so	device	device/oplus/ossi/ack/gpu/mali/libgpud.so	0fd6789de746d98fa3d25529cff7c3109f42d9f036c2e5335deb90db19cde76e	0o644
 device/oplus/ossi/ack/gpu/mali/vulkan.mali.so	device	device/oplus/ossi/ack/gpu/mali/vulkan.mali.so	336acc0fe5d8e425c0ef337979b576437fd9209e53307a311f6d5f3a6b9de991	0o644
 device/oplus/ossi/ack/product/Aperture.apk	device	device/oplus/ossi/ack/product/Aperture.apk	81114969135c137258be3a7207a110820cfdb9f28e6f77f06e30ff960da1925e	0o644
@@ -10,7 +9,6 @@ device/oplus/ossi/ack/ramdisk/OssiWifiOverlay.apk	device	device/oplus/ossi/ack/r
 device/oplus/ossi/ack/ramdisk/android-init	device	device/oplus/ossi/ack/ramdisk/android-init	3eb558d88e7a6d55650839b69ef97a1e6359cd54844a6a9222d34d933825b524	0o644
 device/oplus/ossi/ack/ramdisk/dtbo.bin	device	device/oplus/ossi/ack/ramdisk/dtbo.bin	f8fc3d46a822d42ee3363a4a065e7457a64aaffca4113f8866c38b2c13348e2c	0o644
 device/oplus/ossi/ack/ramdisk/face-camera.so	stock	vendor/lib64/libcamera2ndk_vendor.so	b25ec79d7408a2347f890f6cadb800861115bcce0d89ba4bfd8e5195c9f54f02	0o644
-device/oplus/ossi/ack/ramdisk/hwcomposer.mt6893.so	device	device/oplus/ossi/ack/ramdisk/hwcomposer.mt6893.so	ead957dcfc03822c9b66bd38429b6eded1c18702f3f7d31fbae973d4a91a0e07	0o644
 device/oplus/ossi/ack/ramdisk/lib/firmware/regulatory.db	device	device/oplus/ossi/ack/ramdisk/lib/firmware/regulatory.db	5560f4f0fdac7d1bb2adf8d4d083f39e3bee5ba55192feadadc091df55a813eb	0o644
 device/oplus/ossi/ack/ramdisk/lib/firmware/regulatory.db.p7s	device	device/oplus/ossi/ack/ramdisk/lib/firmware/regulatory.db.p7s	5dd27969661bed1e021ce435f535a53f201705bda14c2dba0db6353d1cdc6fff	0o644
 device/oplus/ossi/ack/ramdisk/lib/firmware/valhall-1691526.wa	stock	vendor/firmware/valhall-1691526.wa	1a52a7f3c7c8b15e13e226d0956091621a83baafd80a3f93debb8271110e5951	0o644
@@ -18,13 +16,8 @@ device/oplus/ossi/ack/ramdisk/libEGL_meow.so	device	device/oplus/ossi/ack/ramdis
 device/oplus/ossi/ack/ramdisk/libGLESv1_CM_meow.so	device	device/oplus/ossi/ack/ramdisk/libGLESv1_CM_meow.so	7414848bf47831018d2273f6c1e501eb26603174b2fe51a796a8dc35ecbeb721	0o644
 device/oplus/ossi/ack/ramdisk/libGLESv2_meow.so	device	device/oplus/ossi/ack/ramdisk/libGLESv2_meow.so	02ec739930d093af285f467d488da9057ee62a89b82307584c0c98604fdd3801	0o644
 device/oplus/ossi/ack/ramdisk/libgallium_dri.so	device	device/oplus/ossi/ack/ramdisk/libgallium_dri.so	affc733352931870bd24d0ca80aa2d12363938f8ff182ff2f2d4ebf81dc7ba19	0o644
-device/oplus/ossi/ack/ramdisk/ossi-audio.so	device	device/oplus/ossi/ack/ramdisk/ossi-audio.so	f0f1d52c55792a997b2fe2c5d664be9998d03f43331e7561778d8d8dfea7ae28	0o644
-device/oplus/ossi/ack/ramdisk/ossi-sensors.so	device	device/oplus/ossi/ack/ramdisk/ossi-sensors.so	9de2aa176610f2421b1f0cbaf56161591254983d10910acd956cb3a09184472f	0o644
 device/oplus/ossi/ack/ramdisk/ossi-systemui.apk	device	device/oplus/ossi/ack/ramdisk/ossi-systemui.apk	84adb13541b26b81b68b0ffef9587b4edcac4894d93e57931fe59bfa30eeaa11	0o644
-device/oplus/ossi/ack/ramdisk/ossi-thermal	device	device/oplus/ossi/ack/ramdisk/ossi-thermal	dd9eb2880ca4c5cfcc544085e76a875bbe6dcb540a4eeb3deacf3da11f1c90b0	0o644
-device/oplus/ossi/ack/ramdisk/ossi-vibrator	device	device/oplus/ossi/ack/ramdisk/ossi-vibrator	1ebff02c8c0eb52d3868d3d71896f980a7c55d265ac8d076fc66a589407365c9	0o644
 device/oplus/ossi/ack/ramdisk/recovery-head.bin	device	device/oplus/ossi/ack/ramdisk/recovery-head.bin	c0942d3a2fa3208f588a3400b806ad230cc8df9b5011f41fdc653413e477c142	0o644
-device/oplus/ossi/ack/ramdisk/tfavib_platform.config	device	device/oplus/ossi/ack/ramdisk/tfavib_platform.config	14626203abab31f4db1e6960a021b65943785a427f90ef8c4e8850e2b812391b	0o644
 device/oplus/ossi/ack/ramdisk/vulkan.mali.so	device	device/oplus/ossi/ack/ramdisk/vulkan.mali.so	ec6574576857785462ead6d6b37a8dd5c2104675a00aa1b6d5ec64c9ca110068	0o644
 device/oplus/ossi/ack/ramdisk/vulkan32.mali.so	device	device/oplus/ossi/ack/ramdisk/vulkan32.mali.so	3da7dccedba81cb38c7224e46b9bc1a253644503800138e94f8cc368d6df94d3	0o644
 device/oplus/ossi/ack/ramdisk/wpa_supplicant_mainline	device	device/oplus/ossi/ack/ramdisk/wpa_supplicant_mainline	f07feefb54b8ef49d005067b8eb56d4722f2a1489b1753e7a0e090c24b510616	0o644

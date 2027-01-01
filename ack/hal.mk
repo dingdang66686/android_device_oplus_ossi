@@ -1,7 +1,15 @@
 # SPDX-License-Identifier: Apache-2.0
 OSSI_GPU ?= mali
 ossi_board := device/oplus/ossi/ack
-PRODUCT_PACKAGES += watchdogd
+PRODUCT_PACKAGES += \
+    android.hardware.thermal@2.0-service.mtk \
+    audio.primary.ossi \
+    hwcomposer.mt6893 \
+    ossi-sensors \
+    ossi_tfa_route \
+    vendor.oplus.hardware.vibrator-service \
+    watchdogd
+
 # Device-specific init and profiles precede the inherited factory copies.
 PRODUCT_COPY_FILES += \
     $(ossi_board)/ramdisk/task_profiles.json:$(TARGET_COPY_OUT_VENDOR)/etc/task_profiles.json \
@@ -17,17 +25,14 @@ PRODUCT_COPY_FILES += \
 PRODUCT_COPY_FILES += $(ossi_board)/ramdisk/ueventd.ossi.rc:$(TARGET_COPY_OUT_VENDOR)/etc/ueventd.rc
 PRODUCT_COPY_FILES += \
     $(ossi_board)/hal.conf:$(TARGET_COPY_OUT_VENDOR)/etc/sensors/hals.conf \
-    $(ossi_board)/ramdisk/ossi-sensors.so:$(TARGET_COPY_OUT_VENDOR)/lib64/egl/ossi-sensors.so \
-    $(ossi_board)/ramdisk/ossi-audio.so:$(TARGET_COPY_OUT_VENDOR)/lib/hw/audio.primary.ossi.so \
-    $(ossi_board)/ramdisk/tfavib_platform.config:$(TARGET_COPY_OUT_ODM)/etc/tfavib_platform.config \
     $(ossi_board)/ramdisk/face-camera.so:$(TARGET_COPY_OUT_VENDOR)/lib64/egl/face/libcamera2ndk_vendor.so \
     $(ossi_board)/ramdisk/media_mdp.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_c2.xml \
     $(ossi_board)/ramdisk/lib/firmware/regulatory.db:$(TARGET_COPY_OUT_VENDOR)/firmware/regulatory.db \
     $(ossi_board)/ramdisk/lib/firmware/regulatory.db.p7s:$(TARGET_COPY_OUT_VENDOR)/firmware/regulatory.db.p7s
 ifeq ($(OSSI_GPU),mali)
+PRODUCT_PACKAGES += libgpud_shim
 # Use Mali directly. Leave RenderEngine backend unset for Graphite selection.
 PRODUCT_VENDOR_PROPERTIES += ro.hardware.egl=mali ro.hardware.vulkan=mali debug.hwui.renderer=skiavk
-PRODUCT_COPY_FILES += $(ossi_board)/gpu/mali/egl/libgpud_shim.so:$(TARGET_COPY_OUT_VENDOR)/lib64/egl/libgpud_shim.so
 else
 PRODUCT_VENDOR_PROPERTIES += ro.hardware.egl=mesa ro.hardware.vulkan=panfrost
 PRODUCT_COPY_FILES += $(ossi_board)/ramdisk/vulkan32.mali.so:$(TARGET_COPY_OUT_VENDOR)/lib/hw/vulkan.panfrost.so \

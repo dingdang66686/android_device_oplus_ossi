@@ -17,7 +17,7 @@ a human maintainer who can explain it and has tested the required features.
 | Area | Available now | Still required |
 | --- | --- | --- |
 | Stock files | [Raw ColorOS paths](../proprietary-files.txt), source and result SHA-256 values, [installation](inputs.md) and [source notes](recovery.md) | Derive the exact vendor tree from a single installed release. Convert remaining custom extraction and pre-generated build rules to the common extract-utils workflow or document the full exception. Add original and adjusted SHA-1 pins for non-stock files as required. |
-| Fresh build | A pinned platform and 6,132 default inputs verified against local files | A lawful source for the exact ColorOS files and either the matching private image or a working bootstrap build. Five HALs and the GPU shim currently use intermediates from a previous build. The routing file also needs local inputs. |
+| Fresh build | Five HALs and the Mali shim have Soong rules. Static reconstruction checked 6,123 of 6,125 destinations plus six board inputs. | Run the DT and IMS recipes, build from a fresh checkout with authorized inputs and verify the resulting target-files and OTA. |
 | Camera and face | Removed three license files, two MegFace libraries and ten additional algorithm or dependent libraries. Input and target-files checks reject the known paths. | Check dynamically loaded features, camera modes, face enrollment, authentication and fallback. Review remaining third-party libraries individually. A filename check cannot certify provenance. |
 | Platform | The [roomservice dependency](../lineage.dependencies) names only LineageOS hardware/oplus. The manifest supplies the pinned tree and patches. | Rebase shared changes for Gerrit review. Verify the current common platform choices, standard breakfast workflow and kernel history. |
 | SELinux | Development userdebug still uses permissive mode. | Verify enforcing boot, no permissive domains and device behavior in enforcing mode. |
@@ -32,7 +32,7 @@ Run from the directory containing the five matched checkouts.
 bash android_manifest_ossi/test.sh --static
 python3 -B -m unittest discover -s android_device_oplus_ossi/tests
 python3 android_device_oplus_ossi/extract-files.py install "$LOS" \
-    --stock "$STOCK" --lineage "$LINEAGE_FILES" --dry-run
+    --stock "$STOCK" --ims-apk "$IMS_APK" --agate-vendor "$AGATE_VENDOR" --check-sources
 ```
 
 The first two commands require no private files. The last command uses

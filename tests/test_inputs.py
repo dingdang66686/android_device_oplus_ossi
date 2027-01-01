@@ -39,12 +39,41 @@ class Inputs(unittest.TestCase):
     def test_lists(self):
         rows = ossi_inputs.inputs()
         extras = {d: h for d, (tag, _, h, _) in rows.items() if tag in ("device", "vendor")}
-        self.assertEqual(len(rows), 6152)
-        self.assertEqual(len(rows) - len(extras) + len(ossi_inputs.profile(extras)), 6132)
+        self.assertEqual(len(rows), 6145)
+        self.assertEqual(len(rows) - len(extras) + len(ossi_inputs.profile(extras)), 6125)
         self.assertEqual(len(extract["sources"]("stock")), 6065)
         self.assertEqual(len(extract["sources"]("stock", with_hal=True)), 6066)
-        self.assertEqual(len(extract["sources"]("lineage")), 25)
+        self.assertEqual(len(extract["sources"]("lineage")), 18)
         self.assertRegex((HERE / "vendor-revision").read_text().strip(), r"^[a-f0-9]{40}$")
+
+    def test_fresh_recipe(self):
+        with tempfile.TemporaryDirectory() as tmp, patch("subprocess.run") as run:
+            work = Path(tmp).resolve()
+            top = work / "los/lineage-24"
+            args = [str(top), "--stock", "stock", "--ims-apk", "service", "--agate-vendor", "agate"]
+            extract["install"](args + ["--dry-run"])
+            calls = [c.args[0] for c in run.call_args_list]
+            self.assertEqual([Path(c[1]).name for c in calls], [
+                "setup-makefiles.py", "prepare-board.py", "assemble.py",
+                "recover-extras.py", "restore-inputs.py"])
+            self.assertEqual(calls[1][1], work / "scripts/ossi-ack/prepare-board.py")
+            self.assertEqual(calls[2][-1], calls[3][calls[3].index("--dtb") + 1])
+            self.assertIn(top / "prebuilts/r8/r8.jar", calls[3])
+            self.assertIn(top / "external/wireless-regdb", calls[3])
+            self.assertEqual(calls[3][3], calls[4][calls[4].index("--lineage") + 1])
+            self.assertTrue(all("--dry-run" in calls[i] for i in (0, 1, 4)))
+            run.reset_mock()
+            extract["install"](args)
+            calls = [c.args[0] for c in run.call_args_list]
+            self.assertEqual(calls[-2:], [calls[0][:-1], calls[1][:-1]])
+            self.assertFalse(top.exists())
+
+    def test_check_sources_never_builds(self):
+        with patch("subprocess.run") as run:
+            with self.assertRaisesRegex(ValueError, "Missing or linked"):
+                extract["install"](["unused", "--stock", "/missing-ossi-stock",
+                                    "--ims-apk", "ims", "--agate-vendor", "agate", "--check-sources"])
+            run.assert_not_called()
 
     def test_roomservice(self):
         deps = json.loads((HERE / "lineage.dependencies").read_text())
@@ -74,7 +103,7 @@ class Inputs(unittest.TestCase):
             self.assertFalse(ossi_inputs.blob_policy.excluded(name))
 
     def test_stock_list(self):
-        expected = extract["proprietary_list"](extract["sources"]("stock"))
+        expected = extract["proprietary_list"](extract["sources"]("stock", True, True))
         self.assertEqual((HERE / "proprietary-files.txt").read_text(), expected)
 
     def test_extra_sources(self):
@@ -84,14 +113,14 @@ class Inputs(unittest.TestCase):
         self.assertEqual(files[ims.FRAMEWORK], ims.STOCK)
         self.assertRaises(ValueError, ims.rebuild, b"wrong version", Path("missing"))
         self.assertRaises(ValueError, ims.canonical_dex, b"unknown dex")
-        candidates = {"BOOT/dtb", recover["SHIM"], ims.MEMBER, ossi_inputs.IMS_APK}
-        for group in ("AGATE", "REGDB", "HALS"):
-            candidates.update(recover[group].values())
+        candidates = {"BOOT/dtb", ims.MEMBER, ossi_inputs.IMS_APK}
+        candidates.update(ossi_inputs.AGATE.values())
+        candidates.update(recover["REGDB"].values())
         for src, (member, digest) in ossi_inputs.stock_compat().items():
             self.assertEqual(files[src], digest)
             candidates.add(member)
         extras = {d: h for d, (tag, _, h, _) in ossi_inputs.inputs().items() if tag in ("device", "vendor")}
-        self.assertEqual(len(candidates), 26)
+        self.assertEqual(len(candidates), 19)
         self.assertEqual(set(ossi_inputs.profile(extras).values()), candidates)
         self.assertFalse(any(dest.endswith("/libtinyxml2.so") for dest in extras))
 
@@ -108,8 +137,8 @@ class Inputs(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             out = root / "dump"
-            args = argparse.Namespace(output=out, ims_apk=None, dtb=None, stock=None, regdb=root, hal_build=None,
-                                      agate_vendor=None, shim_from=None, lineage=None)
+            args = argparse.Namespace(output=out, ims_apk=None, dtb=None, stock=None, regdb=root,
+                                      agate_vendor=None, lineage=None)
             (root / "regulatory.db").write_bytes(b"invalid")
             self.assertRaisesRegex(ValueError, "Unexpected or duplicate", recover["recover"], args)
             self.assertFalse(out.exists())

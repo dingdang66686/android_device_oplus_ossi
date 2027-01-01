@@ -273,24 +273,6 @@ vintf_compatibility_matrix {
 }
 
 filegroup {
-    name: "ossi_ack_composer",
-    srcs: ["ack/ramdisk/hwcomposer.mt6893.so"],
-    visibility: ["//vendor:__subpackages__"],
-}
-
-filegroup {
-    name: "ossi_ack_thermal",
-    srcs: ["ack/ramdisk/ossi-thermal"],
-    visibility: ["//vendor:__subpackages__"],
-}
-
-filegroup {
-    name: "ossi_ack_vibrator",
-    srcs: ["ack/ramdisk/ossi-vibrator"],
-    visibility: ["//vendor:__subpackages__"],
-}
-
-filegroup {
     name: "ossi_ack_gles",
     srcs: ["ack/gpu/mali/egl/libGLES_mali.so"],
     visibility: ["//vendor:__subpackages__"],

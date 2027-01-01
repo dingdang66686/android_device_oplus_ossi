@@ -15,6 +15,11 @@ import ims_aidl
 
 HERE = Path(__file__).resolve().parent
 IMS_APK = "SYSTEM/priv-app/ImsService/ImsService.apk"
+AGATE = {
+    "lib64/egl/mt6893/libGLES_mali.so": "VENDOR/lib64/egl/libGLES_mali.so",
+    "lib64/hw/mt6893/vulkan.mali.so": "VENDOR/lib64/hw/vulkan.mali.so",
+    "lib64/libgpud.so": "VENDOR/lib64/libgpud.so",
+}
 DTB_HASH = "b2c867a5846a66ca4356b6f094ca9078866d88329a2cbec0a4b32519d8adefee"
 
 
@@ -43,7 +48,7 @@ def inputs():
             raise ValueError(f"Unexpected hash or mode: {dest}")
         rows[dest] = tag, source, digest, int(mode, 8) & 0o755
         counts[kind] += 1
-    if counts != {"stock": 6086, "elf": 20, "device": 34, "vendor": 12}:
+    if counts != {"stock": 6086, "elf": 20, "device": 27, "vendor": 12}:
         raise ValueError(f"Review inputs.tsv and extraction profile: {counts}")
     return rows
 
@@ -62,7 +67,7 @@ def profile(extras):
             raise ValueError(f"Unexpected source path: {src}")
         rows[dest] = kind, src
     counts = Counter(kind for kind, src in rows.values())
-    if rows.keys() != extras.keys() or counts != {"copy": 23, "convert": 3, "exclude": 20}:
+    if rows.keys() != extras.keys() or counts != {"copy": 16, "convert": 3, "exclude": 20}:
         raise ValueError(f"Review the Mali input list against inputs.tsv: {counts}")
     return {dest: src for dest, (kind, src) in rows.items() if kind != "exclude"}
 

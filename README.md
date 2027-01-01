@@ -7,8 +7,9 @@ Unofficial device tree for LineageOS 24.0 (Android 17) and ACK 7.3.
 Start with the [workspace manifest and build instructions](https://github.com/dingdang66686/android_manifest_ossi).
 Use all five pinned repositories together. This tree needs vendor files from
 your own matching images. See [Obtaining device inputs](docs/inputs.md) before
-starting a large source sync. An authorized copy of the signed A317r4
-[full OTA](docs/ota-inputs.md) can supply the Lineage portion offline.
+starting a large source sync. The default recipe uses the PEYM00 ColorOS
+dump and four [external files](docs/recovery.md). A matching A317r4
+[full OTA](docs/ota-inputs.md) is optional.
 
 | Component | A317r4 development baseline |
 | --- | --- |

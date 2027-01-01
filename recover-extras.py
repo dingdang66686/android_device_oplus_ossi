@@ -21,21 +21,7 @@ HERE = ossi_inputs.HERE
 HARDWARE = HERE.parent / "android_hardware_oplus_ossi"
 
 # Left column is a path relative to the directory provided by the user.
-HALS = {
-    "composer/hwcomposer.mt6893.so": "VENDOR/lib64/hw/hwcomposer.mt6893.so",
-    "a308/ossi-audio.so": "VENDOR/lib/hw/audio.primary.ossi.so",
-    "a296-hal/ossi-scp.so": "VENDOR/lib64/egl/ossi-sensors.so",
-    "board140/ossi-thermal": "VENDOR/bin/hw/android.hardware.thermal@2.0-service.mtk",
-    "stock-vib/vibrator": "ODM/bin/hw/vendor.oplus.hardware.vibrator-service",
-    "stock-vib/tfavib_platform.config": "ODM/etc/tfavib_platform.config",
-}
-AGATE = {
-    "lib64/egl/mt6893/libGLES_mali.so": "VENDOR/lib64/egl/libGLES_mali.so",
-    "lib64/hw/mt6893/vulkan.mali.so": "VENDOR/lib64/hw/vulkan.mali.so",
-    "lib64/libgpud.so": "VENDOR/lib64/libgpud.so",
-}
 REGDB = {name: f"VENDOR/firmware/{name}" for name in ("regulatory.db", "regulatory.db.p7s")}
-SHIM = "VENDOR/lib64/egl/libgpud_shim.so"
 
 
 def config(name, data):
@@ -114,15 +100,10 @@ def generate(args, tmp):
         if args.r8:
             framework = ossi_inputs.read_member(args.stock.resolve(), None, ims_aidl.FRAMEWORK)
             yield ims_aidl.MEMBER, ims_aidl.rebuild(framework, args.r8, tmp)
-    for root, group in ((args.regdb, REGDB), (args.hal_build, HALS), (args.agate_vendor, AGATE)):
+    for root, group in ((args.regdb, REGDB), (args.agate_vendor, ossi_inputs.AGATE)):
         if root:
             for rel, member in group.items():
                 yield member, ossi_inputs.read_member(root.resolve(), None, rel)
-    if args.shim_from:
-        out = tmp / "libgpud_shim.so"
-        tool = HARDWARE / "scripts/ossi-ack/graphics/build-gpud-shim.sh"
-        subprocess.run(["bash", tool, args.shim_from, HERE / "inputs.tsv", out], check=True)
-        yield SHIM, out.read_bytes()
 
 
 def recover(args):
@@ -178,14 +159,12 @@ if __name__ == "__main__":
     p.add_argument("--stock", type=Path, help="ColorOS dump with the files listed in stock-compat.tsv")
     p.add_argument("--r8", type=Path, help="Matching prebuilts/r8/r8.jar to rebuild IMS AIDL with --stock")
     p.add_argument("--regdb", type=Path, help="Lineage external/wireless-regdb")
-    p.add_argument("--hal-build", type=Path, help="Workspace tmp/ossi-ack after rebuilding the board HALs")
     p.add_argument("--agate-vendor", type=Path, help="Private r49p1 vendor directory with mt6893 subdirectories")
-    p.add_argument("--shim-from", type=Path, help="LineageOS top with matching Android build intermediates")
     p.add_argument("--lineage", type=Path, help="Fill all remaining files from a dump or target-files ZIP")
     args = p.parse_args()
     if args.r8 and not args.stock:
         p.error("--r8 requires --stock")
-    if not any((args.ims_apk, args.dtb, args.stock, args.regdb, args.hal_build, args.agate_vendor, args.shim_from)):
+    if not any((args.ims_apk, args.dtb, args.stock, args.regdb, args.agate_vendor)):
         p.error("Choose at least one alternative source group")
     try:
         recover(args)

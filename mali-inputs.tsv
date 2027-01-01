@@ -1,6 +1,5 @@
 device/oplus/ossi/ack/board/mt6893-ossi.dts	convert	BOOT/dtb
 device/oplus/ossi/ack/gpu/mali/egl/libGLES_mali.so	copy	VENDOR/lib64/egl/libGLES_mali.so
-device/oplus/ossi/ack/gpu/mali/egl/libgpud_shim.so	copy	VENDOR/lib64/egl/libgpud_shim.so
 device/oplus/ossi/ack/gpu/mali/libgpud.so	copy	VENDOR/lib64/libgpud.so
 device/oplus/ossi/ack/gpu/mali/vulkan.mali.so	copy	VENDOR/lib64/hw/vulkan.mali.so
 device/oplus/ossi/ack/product/Aperture.apk	exclude	legacy
@@ -9,20 +8,14 @@ device/oplus/ossi/ack/ramdisk/OssiFacePreview.apk	exclude	legacy
 device/oplus/ossi/ack/ramdisk/OssiWifiOverlay.apk	exclude	legacy
 device/oplus/ossi/ack/ramdisk/android-init	exclude	legacy
 device/oplus/ossi/ack/ramdisk/dtbo.bin	exclude	legacy
-device/oplus/ossi/ack/ramdisk/hwcomposer.mt6893.so	copy	VENDOR/lib64/hw/hwcomposer.mt6893.so
 device/oplus/ossi/ack/ramdisk/lib/firmware/regulatory.db	copy	VENDOR/firmware/regulatory.db
 device/oplus/ossi/ack/ramdisk/lib/firmware/regulatory.db.p7s	copy	VENDOR/firmware/regulatory.db.p7s
 device/oplus/ossi/ack/ramdisk/libEGL_meow.so	exclude	panfrost
 device/oplus/ossi/ack/ramdisk/libGLESv1_CM_meow.so	exclude	panfrost
 device/oplus/ossi/ack/ramdisk/libGLESv2_meow.so	exclude	panfrost
 device/oplus/ossi/ack/ramdisk/libgallium_dri.so	exclude	panfrost
-device/oplus/ossi/ack/ramdisk/ossi-audio.so	copy	VENDOR/lib/hw/audio.primary.ossi.so
-device/oplus/ossi/ack/ramdisk/ossi-sensors.so	copy	VENDOR/lib64/egl/ossi-sensors.so
 device/oplus/ossi/ack/ramdisk/ossi-systemui.apk	exclude	legacy
-device/oplus/ossi/ack/ramdisk/ossi-thermal	copy	VENDOR/bin/hw/android.hardware.thermal@2.0-service.mtk
-device/oplus/ossi/ack/ramdisk/ossi-vibrator	copy	ODM/bin/hw/vendor.oplus.hardware.vibrator-service
 device/oplus/ossi/ack/ramdisk/recovery-head.bin	exclude	legacy
-device/oplus/ossi/ack/ramdisk/tfavib_platform.config	copy	ODM/etc/tfavib_platform.config
 device/oplus/ossi/ack/ramdisk/vulkan.mali.so	exclude	panfrost
 device/oplus/ossi/ack/ramdisk/vulkan32.mali.so	exclude	panfrost
 device/oplus/ossi/ack/ramdisk/wpa_supplicant_mainline	exclude	legacy
