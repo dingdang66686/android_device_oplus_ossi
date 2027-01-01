@@ -209,7 +209,7 @@ class Inputs(unittest.TestCase):
 
     def test_profile_restrictions(self):
         for args in [
-            ["--mali", "--vendor-repo", "."],
+            ["--mali", "--save-from", "."],
             ["--mali", "--stock", ".", "--supplement", "."],
             ["--stock", ".", "--lineage", "."],
             ["--verify", "--stock", "."],

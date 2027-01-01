@@ -131,8 +131,8 @@ if __name__ == "__main__":
     args = p.parse_args()
     if bool(args.stock) != bool(args.supplement or args.lineage):
         p.error("Use --stock with --supplement or --lineage only")
-    if args.mali != bool(args.lineage) and not args.verify:
-        p.error("Use --mali with --stock and --lineage, or with --verify")
+    if not (args.verify or args.vendor_repo) and args.mali != bool(args.lineage):
+        p.error("Use --mali with --stock and --lineage, --vendor-repo or --verify")
     if args.mali and os.environ.get("OSSI_GPU", "mali") != "mali":
         p.error("Select the default Mali GPU when using --mali")
     if args.verify and args.dry_run:

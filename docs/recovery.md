@@ -4,7 +4,8 @@ Use the [device installer](inputs.md) to run this recipe automatically.
 The [recovery helper](../recover-extras.py) can also assemble individual
 groups offline. It does not download files or access a phone.
 
-Keep all private files outside source control. Use authorized inputs only.
+Keep all private files outside public source control. See the
+[optional four-file cache and provenance](vendor.md) for IMS and graphics. Use authorized inputs only.
 Run from the directory containing the device, hardware and kernel source
 repositories. The helper calls tools in the sibling hardware repository.
 

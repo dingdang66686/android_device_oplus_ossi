@@ -20,6 +20,8 @@ fails validation. Never change a pinned digest to work around a mismatch.
 ## 1. Prepare read-only inputs
 
 Use absolute paths. See [exact supplier revisions](recovery.md).
+The optional [four-file cache](vendor.md#acquire-the-four-external-files)
+supplies IMS_APK and AGATE_VENDOR without a full vendor checkout.
 
 | Variable | Contents |
 | --- | --- |
@@ -116,6 +118,9 @@ python3 "$WORK/scripts/ossi-ack/prepare-board.py" "$LOS" --stock "$STOCK"
 ```
 
 Then choose the matching private checkout or the supplement below.
+For a Mali-only restore from the private checkout, add `--mali` to both
+commands. The 24 archive-only entries stay out of both profiles. Local
+repository metadata is never installed into Android.
 
 ```bash
 python3 "$D/restore-inputs.py" "$LOS" --vendor-repo "$VENDOR_REPO"

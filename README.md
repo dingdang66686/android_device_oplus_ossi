@@ -8,7 +8,7 @@ Start with the [workspace manifest and build instructions](https://github.com/di
 Use all five pinned repositories together. This tree needs vendor files from
 your own matching images. See [Obtaining device inputs](docs/inputs.md) before
 starting a large source sync. The default recipe uses the PEYM00 ColorOS
-dump and four [external files](docs/recovery.md). A matching A317r4
+dump and four [external files](docs/vendor.md#acquire-the-four-external-files). A matching A317r4
 [full OTA](docs/ota-inputs.md) is optional.
 
 | Component | A317r4 development baseline |

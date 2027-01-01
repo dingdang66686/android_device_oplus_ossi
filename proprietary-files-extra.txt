@@ -1,0 +1,9 @@
+# Reference pins only. See docs/vendor.md for supplier trees and SHA-256 verification.
+
+## IMS - from RMX2156_11_F.15
+priv-app/ImsService/ImsService.apk|755cbe94aab80d1c5b98b13a047487d382bfa449
+
+## Mali r49p1 - from lyriq via agate
+vendor/lib64/egl/mt6893/libGLES_mali.so|cbd71e841f6196eace7138c76fa8a3a950ef94bd|f8d60322fbeef907eaf670e346341001bb702fc0
+vendor/lib64/hw/mt6893/vulkan.mali.so|6a23d68e967b7584245b4b51e50bc342733fe8bb
+vendor/lib64/libgpud.so|e63bf16aed3d6df02a907415ed45be23dd226e86
