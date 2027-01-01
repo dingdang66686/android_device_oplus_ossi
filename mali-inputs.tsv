@@ -26,9 +26,7 @@ device/oplus/ossi/ack/ramdisk/tfavib_platform.config	copy	ODM/etc/tfavib_platfor
 device/oplus/ossi/ack/ramdisk/vulkan.mali.so	exclude	panfrost
 device/oplus/ossi/ack/ramdisk/vulkan32.mali.so	exclude	panfrost
 device/oplus/ossi/ack/ramdisk/wpa_supplicant_mainline	exclude	legacy
-device/oplus/ossi/compat_libs/vendor/lib/libtinyxml2.so	copy	ODM/lib/libtinyxml2.so
 device/oplus/ossi/compat_libs/vendor/lib64/libmtkutils.so	copy	ODM/lib64/libmtkutils.so
-device/oplus/ossi/compat_libs/vendor/lib64/libtinyxml2.so	copy	ODM/lib64/libtinyxml2.so
 device/oplus/ossi/ims/ImsService.apk	convert	SYSTEM/priv-app/ImsService/ImsService.apk
 device/oplus/ossi/ims/oplus-ims-aidl.jar	convert	SYSTEM/framework/oplus-ims-aidl.jar
 device/oplus/ossi/odm/etc/init/vendor.oplus.hardware.biometrics.face@1.0-service.rc	exclude	legacy

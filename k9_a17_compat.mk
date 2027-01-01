@@ -93,17 +93,8 @@ PRODUCT_PACKAGES += \
 # stub module's shared_libs pull them in (see Android.bp).
 PRODUCT_PACKAGES += libk9_vendor_compat_deps
 
-# libtinyxml2: the A17 rebuild is tinyxml2 11.0.0, whose XMLDocument grew by
-# ~0x80 bytes (MemPool/DynArray counters int -> size_t), so the A13 MTK/OPLUS
-# blobs that put an XMLDocument on the *stack* (pq-2-2, audio.primary.mt6893,
-# libpowerhal, librt_extamp_intf, dconfig, lights) get their saved registers
-# clobbered by the 11.0.0 constructor: on pq-2-2 the saved x24 (`this`) in
-# loadPqparamMappingCoefficient was zeroed, leading to a NULL loadPqparamTable ->
-# memcpy(0x3e4) crash. Shipped as the stock A13 (tinyxml2 9.0.0) prebuilt
-# `libtinyxml2_stock` installed to /odm/lib{,64} (see Android.bp), which the
-# vendor linker namespace searches before /vendor — the A17 system consumers keep
-# the A17 lib + header (overriding the module instead would drop its exported
-# header and break libeffectsconfig / libcameraservice / libinput / base jni).
+# Build TinyXML2 9 for the vendor namespace in ODM. The system library
+# and headers stay on Android 17. See compat/tinyxml2/Android.bp.
 PRODUCT_PACKAGES += \
     libtinyxml2_stock
 

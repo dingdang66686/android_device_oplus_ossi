@@ -1,0 +1,30 @@
+// SPDX-FileCopyrightText: The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+// See docs/recovery.md for the upstream revision and ODM ABI contract.
+package {
+    default_applicable_licenses: ["ossi_tinyxml2_license"],
+}
+
+license {
+    name: "ossi_tinyxml2_license",
+    license_kinds: ["SPDX-license-identifier-Zlib"],
+    license_text: ["LICENSE.txt"],
+}
+
+cc_library_shared {
+    name: "libtinyxml2_stock",
+    stem: "libtinyxml2",
+    device_specific: true,
+    compile_multilib: "both",
+    srcs: [
+        "tinyxml2.cpp",
+        "abi_check.cpp",
+    ],
+    cflags: [
+        "-Wall",
+        "-Wno-implicit-fallthrough",
+        "-DDEBUG",
+        "-DANDROID_NDK",
+    ],
+    shared_libs: ["liblog"],
+}

@@ -31,12 +31,10 @@ device/oplus/ossi/ack/ramdisk/wpa_supplicant_mainline	device	device/oplus/ossi/a
 device/oplus/ossi/compat_libs/vendor/lib/ese_spi_nxp.so	stock	odm/lib/ese_spi_nxp.so	5938c99296c27a7387b5508f5a86685253466747996f4865dfd4b67d5b2a8ba3	0o644
 device/oplus/ossi/compat_libs/vendor/lib/libion.so	stock	system/lib/libion.so	75c4724bc02a1fc09f6a51ecf269572cc5164e79b6b9a647c0620c815b1155c5	0o644
 device/oplus/ossi/compat_libs/vendor/lib/libsensorndkbridge.so	stock	vendor/lib/libsensorndkbridge.so	122f1b9c95af2a54adf41de10103fab1eaf2b8653dfddfe336f52db25ea35a87	0o644
-device/oplus/ossi/compat_libs/vendor/lib/libtinyxml2.so	device	device/oplus/ossi/compat_libs/vendor/lib/libtinyxml2.so	68912b3979b7e979ab20c8e00ae37ee6751d17ec39e944eb0f280d1d0051f2f8	0o644
 device/oplus/ossi/compat_libs/vendor/lib64/ese_spi_nxp.so	stock	odm/lib64/ese_spi_nxp.so	df5b2efc35879f04401c45cf53450ec50972c3a2530d9a8905281db74c371b04	0o644
 device/oplus/ossi/compat_libs/vendor/lib64/libion.so	stock	system/lib64/libion.so	5ff4fdbe765dd633e0b12406d184ce64ba14eddfa118894e16c8cae28cf756ad	0o644
 device/oplus/ossi/compat_libs/vendor/lib64/libmtkutils.so	device	device/oplus/ossi/compat_libs/vendor/lib64/libmtkutils.so	eb15049076553563501f08fc82a72e7c38682de9da351ba6e09ec77ef3f85f64	0o644
 device/oplus/ossi/compat_libs/vendor/lib64/libsensorndkbridge.so	stock	vendor/lib64/libsensorndkbridge.so	a86474d43a29eeaee9acc526ab53cd85886f9b196362ed5235f714f12447d3d2	0o644
-device/oplus/ossi/compat_libs/vendor/lib64/libtinyxml2.so	device	device/oplus/ossi/compat_libs/vendor/lib64/libtinyxml2.so	f53d0c46f1cce00d2195382b991f8b8d62d2cf6b1b9392107604c19a248ead34	0o644
 device/oplus/ossi/compat_libs/vendor/lib64/libwifi-hal.so	stock	vendor/lib64/libwifi-hal.so	d86e2605d678a239033f458e00bfdd3fc180ce34e189f1d49b49419121ff421e	0o644
 device/oplus/ossi/ims/ImsService.apk	device	device/oplus/ossi/ims/ImsService.apk	0b475affdb2e0947d5add1a9d2bd4475d0750a679477214bff508f410f259226	0o644
 device/oplus/ossi/ims/lib64/libcomutils.so	stock	system/lib64/libcomutils.so	8f2bc2a73f2121468a2b72aa83f2f91aa2cf721cce660a3056f137969d9cf9fa	0o644

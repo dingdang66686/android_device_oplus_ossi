@@ -1,4 +1,4 @@
-// MediaTek IMS stack with ColorOS 13.1 components and the pinned A317r4
+// MediaTek IMS stack with ColorOS 13.1 components and the pinned MT6893
 // SDK 31 service APK. See docs/recovery.md for source requirements.
 //
 // The ImsService APK is a privileged app that declares

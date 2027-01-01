@@ -79,48 +79,6 @@ cc_prebuilt_library_shared {
     },
 }
 
-// Stock ColorOS 13.1 (A13) libtinyxml2, i.e. tinyxml2 9.0.0. The A17 rebuild is
-// tinyxml2 11.0.0, whose XMLDocument grew by ~0x80 bytes: MemPool/DynArray
-// switched their internal counters from `int` to `size_t` (see the class layout
-// diff in tinyxml2.h), so every MemPoolT embedded in XMLDocument is 16 bytes
-// larger. The MTK/OPLUS A13 vendor blobs that parse XML (vendor.mediatek.*.pq,
-// audio.primary.mt6893, libpowerhal, librt_extamp_intf, dconfig, lights) size
-// their *stack* XMLDocument from the 9.0.0 header and then let this library
-// construct it, so the 11.0.0 ctor zero-writes past the end of the object and
-// destroys the caller's saved callee-saved registers. On pq-2-2 this zeroed the
-// saved x24 (the `this` pointer) in loadPqparamMappingCoefficient, and the
-// subsequent NULL loadPqparamTable -> memcpy(0x3e4) crashed the service.
-//
-// Installed to /odm (NOT as a `source_module_name` override of `libtinyxml2`):
-//   * Overriding the module would replace the AOSP *system* variant too, and
-//     with it the module's `export_include_dirs: ["."]`. A17 system consumers
-//     that compile against `<tinyxml2.h>` (libeffectsconfig, libcameraservice,
-//     libinput, base jni) would then fail with "'tinyxml2.h' file not found".
-//   * The `[vendor]` linker section searches /odm/${LIB} before /vendor/${LIB},
-//     so the stock MTK/OPLUS blobs load the 9.0.0 library from /odm while the
-//     A17 system consumers keep the untouched A17 lib + header. This is the same
-//     /odm-shadowing mechanism the stock PQ libs use (the composer libs used to
-//     rely on it too, until their /odm prebuilts were removed -- see below).
-// Only the vendor-facing consumers see 9.0.0; the changed XMLDocument members
-// are tail MemPools touched exclusively by out-of-line library code, so the
-// A17 built vendor consumers (e.g. the AOSP audio HAL) remain compatible.
-cc_prebuilt_library_shared {
-    name: "libtinyxml2_stock",
-    stem: "libtinyxml2",
-    strip: { none: true },
-    check_elf_files: false,
-    device_specific: true,
-    compile_multilib: "both",
-    arch: {
-        arm: {
-            srcs: ["compat_libs/vendor/lib/libtinyxml2.so"],
-        },
-        arm64: {
-            srcs: ["compat_libs/vendor/lib64/libtinyxml2.so"],
-        },
-    },
-}
-
 // Stock ColorOS 13.1 (A13) libmtkutils, with its exported AOSP-internal
 // `android::*` symbols localized.
 //

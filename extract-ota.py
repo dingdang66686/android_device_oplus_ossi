@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Read the 28 Mali-profile inputs from the pinned full A317r4 OTA on Linux."""
+"""Read the 26 Mali-profile inputs from the pinned full A317r4 OTA on Linux."""
 import argparse
 import ctypes as c
 import hashlib

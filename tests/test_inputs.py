@@ -37,12 +37,16 @@ class Inputs(unittest.TestCase):
     def test_lists(self):
         rows = ossi_inputs.inputs()
         extras = {d: h for d, (tag, _, h, _) in rows.items() if tag in ("device", "vendor")}
-        self.assertEqual(len(rows), 6169)
-        self.assertEqual(len(rows) - len(extras) + len(ossi_inputs.profile(extras)), 6149)
+        self.assertEqual(len(rows), 6167)
+        self.assertEqual(len(rows) - len(extras) + len(ossi_inputs.profile(extras)), 6147)
         self.assertEqual(len(extract["sources"]("stock")), 6080)
         self.assertEqual(len(extract["sources"]("stock", with_hal=True)), 6081)
-        self.assertEqual(len(extract["sources"]("lineage")), 27)
+        self.assertEqual(len(extract["sources"]("lineage")), 25)
         self.assertRegex((HERE / "vendor-revision").read_text().strip(), r"^[a-f0-9]{40}$")
+
+    def test_stock_list(self):
+        expected = extract["proprietary_list"](extract["sources"]("stock"))
+        self.assertEqual((HERE / "proprietary-files.txt").read_text(), expected)
 
     def test_extra_sources(self):
         files = extract["sources"]("stock", with_hal=True, with_compat=True)
@@ -51,24 +55,31 @@ class Inputs(unittest.TestCase):
         self.assertEqual(files[ims.FRAMEWORK], ims.STOCK)
         self.assertRaises(ValueError, ims.rebuild, b"wrong version", Path("missing"))
         self.assertRaises(ValueError, ims.canonical_dex, b"unknown dex")
-        candidates = {"BOOT/dtb", recover["SHIM"], ims.MEMBER}
+        candidates = {"BOOT/dtb", recover["SHIM"], ims.MEMBER, ossi_inputs.IMS_APK}
         for group in ("AGATE", "REGDB", "HALS"):
             candidates.update(recover[group].values())
         for src, (member, digest) in ossi_inputs.stock_compat().items():
             self.assertEqual(files[src], digest)
             candidates.add(member)
         extras = {d: h for d, (tag, _, h, _) in ossi_inputs.inputs().items() if tag in ("device", "vendor")}
-        self.assertEqual(len(candidates), 25)
-        self.assertEqual(set(ossi_inputs.profile(extras).values()) - candidates, {
-            "ODM/lib/libtinyxml2.so", "ODM/lib64/libtinyxml2.so",
-            "SYSTEM/priv-app/ImsService/ImsService.apk",
-        })
+        self.assertEqual(len(candidates), 26)
+        self.assertEqual(set(ossi_inputs.profile(extras).values()), candidates)
+        self.assertFalse(any(dest.endswith("/libtinyxml2.so") for dest in extras))
+
+    def test_ims_inputs(self):
+        data = b"input apk"
+        digest = hashlib.sha256(data).hexdigest()
+        with patch("subprocess.check_output", return_value=data) as repack:
+            self.assertEqual(ossi_inputs.source_bytes(ossi_inputs.IMS_APK, data, digest), data)
+            repack.assert_not_called()
+            self.assertEqual(ossi_inputs.source_bytes(ossi_inputs.IMS_APK, b"installed apk", digest), data)
+            repack.assert_called_once()
 
     def test_extra_source_checks(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             out = root / "dump"
-            args = argparse.Namespace(output=out, dtb=None, stock=None, regdb=root, hal_build=None,
+            args = argparse.Namespace(output=out, ims_apk=None, dtb=None, stock=None, regdb=root, hal_build=None,
                                       agate_vendor=None, shim_from=None, lineage=None)
             (root / "regulatory.db").write_bytes(b"invalid")
             self.assertRaisesRegex(ValueError, "Unexpected or duplicate", recover["recover"], args)
@@ -78,6 +89,12 @@ class Inputs(unittest.TestCase):
             (root / "other").write_bytes(b"invalid")
             self.assertRaises(FileNotFoundError, recover["recover"], args)
             self.assertFalse(out.exists())
+            args.ims_apk = root / "other"
+            with patch("subprocess.check_output") as repack:
+                self.assertRaisesRegex(ValueError, "pinned MT6893", recover["recover"], args)
+                repack.assert_not_called()
+            self.assertFalse(out.exists())
+            args.ims_apk = None
             args.dtb = root / "other"
             self.assertRaisesRegex(ValueError, "DTB table", recover["recover"], args)
             self.assertFalse(out.exists())

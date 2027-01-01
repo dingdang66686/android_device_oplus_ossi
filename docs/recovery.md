@@ -2,7 +2,7 @@
 
 Use the [normal extraction path](inputs.md) when you have the complete
 A317r4 image set. The optional [recovery helper](../recover-extras.py)
-can recreate parts of that input directory from other local sources.
+can also assemble all 26 inputs from the local sources below.
 This is useful when an old dump is incomplete or when checking the
 provenance of a build. The helper does not download files or access a phone.
 
@@ -15,6 +15,7 @@ repositories. The helper calls tools in the sibling hardware repository.
 | Flag | Count | Local input and operation |
 | --- | ---: | --- |
 | `--stock "$STOCK"` | 11 | PEYM00 ColorOS partitions. The [raw file list](../stock-compat.tsv) pins the original files by SHA-256. |
+| `--ims-apk "$IMS_APK"` | 1 | Pinned SDK 31 APK from the [MT6893 vendor project](#ims-service-provenance) before platform signing. |
 | `--r8 "$LOS/prebuilts/r8/r8.jar"` | 1 | In combination with `--stock`, extract the eight IMS interface classes from the stock Oplus framework using the pinned D8. |
 | `--regdb "$LOS/external/wireless-regdb"` | 2 | The Lineage manifest's wireless-regdb project provides regulatory.db and its signature. Both are copied intact. |
 | `--dtb "$WORK/board.dtb"` | 1 | Reconstruct the MediaTek table using the [kernel repository](https://github.com/dingdang66686/android_kernel_oplus_ossi/tree/lineage-24.0/board). Its digest and the decompiled board DTS must both match. |
@@ -47,7 +48,9 @@ python3 "$K/board/assemble.py" "$WORK" --dtb "$WORK/board.dtb"
 ```
 
 For r49p1, the [agate source list](https://github.com/exerprjkt/android_device_xiaomi_agate/blob/94278c413520be33c777d3174b56258c6b36d5a5/proprietary-files.txt)
-documents the driver family. Supply a private vendor directory with these
+documents the driver family. The matching [vendor tree](https://github.com/exerprjkt/vendor_xiaomi_agate/tree/db7fa5e41426e34ad4175aa0cf4845b928afa2bc/proprietary/vendor)
+is pinned to db7fa5e41426e34ad4175aa0cf4845b928afa2bc. Only three files
+are needed. Point `AGATE_VENDOR` at the directory containing these
 three relative paths, or omit the flag to source them from A317r4.
 
 ```text
@@ -70,33 +73,24 @@ python3 "$D/recover-extras.py" --output "$LINEAGE_FILES" \
     --stock "$STOCK" --r8 "$LOS/prebuilts/r8/r8.jar" --regdb "$LOS/external/wireless-regdb" \
     --dtb "$WORK/board.dtb" --shim-from "$LOS" \
     --hal-build "$WORK/tmp/ossi-ack" --agate-vendor "$AGATE_VENDOR" \
-    --lineage "$REMAINING"
+    --ims-apk "$IMS_APK"
 python3 "$D/restore-inputs.py" "$LOS" --stock "$STOCK" \
     --mali --lineage "$LINEAGE_FILES" --dry-run
 ```
 
-With all seven source groups, `$REMAINING` still needs these three installed
-files. Either uppercase or lowercase partition names work.
+When all eight groups are supplied, the expected result is 26 verified
+inputs. If only the IMS APK is available separately, use this command
+with an authorized A317r4 dump or target-files ZIP for the remaining 25.
 
-| A317r4 file | Why it is still required |
-| --- | --- |
-| `ODM/lib/libtinyxml2.so` | Exact 32-bit compatibility library from an earlier platform build |
-| `ODM/lib64/libtinyxml2.so` | Matching 64-bit library |
-| `SYSTEM/priv-app/ImsService/ImsService.apk` | Contains the adapted IMS service |
+```bash
+python3 "$D/recover-extras.py" --ims-apk "$IMS_APK" \
+    --lineage "$REMAINING" --output "$LINEAGE_FILES"
+```
 
-The helper validates the IMS archives and board table by applying the
-same conversion used by restore-inputs.py and checking the result against
-[inputs.tsv](../inputs.tsv). It keeps the original input format so the
-normal installer can consume the directory unchanged. Successful
-verification reports 6,149 inputs for Mali. The full private profile still
-requires all 6,169 pinned files.
-
-The local recovery test used the board assembler, a previous Android
-out directory, the ColorOS dump, the wireless database, private r49p1
-inputs and exactly the three A317r4 files above. The normal installer
-verified all 6,149 files in dry-run mode. This check required existing
-build intermediates. A clean Android build with these inputs remains
-untested.
+All inputs are checked against [inputs.tsv](../inputs.tsv), including
+converted representations. The board HALs and GPU shim need previous
+Android build intermediates. A fresh platform checkout alone cannot
+supply them.
 
 ## ColorOS transformations
 
@@ -129,20 +123,36 @@ APK and user data are never used to generate these classes.
 
 ## IMS service provenance
 
-The required com.mediatek.ims APK targets SDK 31 and contains 2,043
-classes. The SDK 33 APK from PEYM00 ColorOS 13.1 has 3,407 classes.
-They are different services. The original supplier of the adapted APK
-has not been independently established. Use only a matching, authorized
-A317r4 input. Android signs the repackaged application with the platform key
-when building the system.
+Use the [MT6893 SDK 31 APK](https://github.com/mt6893-development/proprietary_vendor_oplus_mt6893-common/blob/8fe449a1b6aad2b3c6db675c2131b590a7584cf3/proprietary/priv-app/ImsService/ImsService.apk)
+from `mt6893-development/proprietary_vendor_oplus_mt6893-common` at
+`8fe449a1b6aad2b3c6db675c2131b590a7584cf3`. Its Git blob ID matches
+the A317r4 build input. Use only an authorized local copy. The repository
+includes no copy of the APK.
+
+| Field | Expected value |
+| --- | --- |
+| Package | `com.mediatek.ims` |
+| Size | 4,549,548 bytes |
+| Git blob | `7bcd4112bd6770cdedb2c6e3bd3275fdc4c4242e` |
+| SHA-256 | `0b475affdb2e0947d5add1a9d2bd4475d0750a679477214bff508f410f259226` |
+
+`--ims-apk` accepts the exact file before Android platform signing.
+For an installed copy signed during a previous build, use `--lineage`.
+The installer repacks the installed archive and checks the same digest.
+Keep the existing platform certificate rule and the ColorOS IMS interface
+libraries. The PEYM00 ColorOS 13.1 APK targets SDK 33 and differs from this input.
 
 ## TinyXML2 compatibility
 
-The two ODM libraries originate from a previous platform build. The
-pinned Android tree also has TinyXML2 9 under
-`prebuilts/vndk/v34/arm64/arch-{arm,arm64}-armv8-a/shared/vndk-core`.
-Its exported names matched the existing libraries in both ABIs during
-host checks. It has different bytes and remains untested on this port.
-The current 64-bit Android platform's TinyXML2 uses a different
-`XMLDocument` size (880 bytes versus 776 in VNDK 34). Keep the exact
-ODM libraries for this revision.
+The [ODM module](../compat/tinyxml2/Android.bp) builds both architectures
+from the unmodified [AOSP Android 14 TinyXML2 9.0.0 sources](https://android.googlesource.com/platform/external/tinyxml2/+/ee96a3b2668fedaec341a91c75b41c441af6443c/).
+Lee Thomason's original notices and the zlib license are preserved.
+The header matches VNDK 33 and 34. The ABI check requires a 448-byte
+`XMLDocument` on ARM and 776 bytes on ARM64. The platform version on
+Android 17 uses 880 bytes on ARM64. Older vendor callers allocate the
+object on their own stack, so using the larger constructor can overwrite
+adjacent data. Android's platform library and public headers remain unchanged.
+
+The source build replaces both legacy ODM binaries. Verify both dynamic
+symbol tables and exercise display, audio and camera on a new build before
+claiming runtime compatibility.

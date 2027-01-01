@@ -13,6 +13,7 @@ from zipfile import ZipFile
 import ims_aidl
 
 HERE = Path(__file__).resolve().parent
+IMS_APK = "SYSTEM/priv-app/ImsService/ImsService.apk"
 DTB_HASH = "b2c867a5846a66ca4356b6f094ca9078866d88329a2cbec0a4b32519d8adefee"
 
 
@@ -39,7 +40,7 @@ def inputs():
             raise ValueError(f"Unexpected hash or mode: {dest}")
         rows[dest] = tag, source, digest, int(mode, 8) & 0o755
         counts[kind] += 1
-    if counts != {"stock": 6101, "elf": 20, "device": 36, "vendor": 12}:
+    if counts != {"stock": 6101, "elf": 20, "device": 34, "vendor": 12}:
         raise ValueError(f"Review inputs.tsv and extraction profile: {counts}")
     return rows
 
@@ -58,7 +59,7 @@ def profile(extras):
             raise ValueError(f"Unexpected source path: {src}")
         rows[dest] = kind, src
     counts = Counter(kind for kind, src in rows.values())
-    if rows.keys() != extras.keys() or counts != {"copy": 25, "convert": 3, "exclude": 20}:
+    if rows.keys() != extras.keys() or counts != {"copy": 23, "convert": 3, "exclude": 20}:
         raise ValueError(f"Review the Mali input list against inputs.tsv: {counts}")
     return {dest: src for dest, (kind, src) in rows.items() if kind != "exclude"}
 
@@ -117,13 +118,17 @@ def read_member(root, archive, member):
     raise FileNotFoundError(root / partition.lower() / rel)
 
 
-def source_bytes(member, data):
+def source_bytes(member, data, expected=None):
     if member == "BOOT/dtb":
         if sha256(data).hexdigest() != DTB_HASH:
             raise ValueError("Unexpected PEYM00 DTB table, check your Lineage images")
         return subprocess.check_output(["dtc", "-q", "-I", "dtb", "-O", "dts"],
                                        input=data[64:], stderr=subprocess.DEVNULL)
-    if member == "SYSTEM/priv-app/ImsService/ImsService.apk":
+    if member == IMS_APK:
+        # The matching local MT6893 input is already in build form.
+        # Repack only installed copies signed by the Android build.
+        if sha256(data).hexdigest() == expected:
+            return data
         return subprocess.check_output(["java", HERE / "tools/RepackIms.java"], input=data)
     if member == ims_aidl.MEMBER:
         with ZipFile(BytesIO(data)) as src:
@@ -138,7 +143,7 @@ def collect(root, tmp, mapping, extras):
         raise FileNotFoundError(root)
     with (ZipFile(root) if root.is_file() else nullcontext()) as archive:
         for dest, member in mapping.items():
-            data = source_bytes(member, read_member(root, archive, member))
+            data = source_bytes(member, read_member(root, archive, member), extras[dest])
             if sha256(data).hexdigest() != extras[dest]:
                 raise ValueError(f"Unexpected {member} or conversion result for {dest}")
             out = tmp / dest

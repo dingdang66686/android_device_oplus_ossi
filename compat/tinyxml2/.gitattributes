@@ -1,0 +1,5 @@
+# SPDX-FileCopyrightText: The LineageOS Project
+# SPDX-License-Identifier: Apache-2.0
+# Preserve the exact AOSP sources, including upstream CRLF.
+tinyxml2.cpp -text -whitespace
+tinyxml2.h -text -whitespace
