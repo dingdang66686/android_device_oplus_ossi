@@ -4,15 +4,11 @@ Use files you are authorized to access. Keep every dump and generated file
 outside the public repositories. The project does not host firmware, keys or
 the private vendor checkout.
 
-The default Mali build needs **two sources**. ColorOS alone supplies 6,121
-destination files. Another 28 come from an existing A317r4 installation or
-its target-files archive. For a verified copy of the matching full
-[OTA package](ota-inputs.md), extract a private input directory first.
-[Recovery from alternative sources](recovery.md)
-can reduce those 28 dependencies to three with the matching additional
-inputs and Android intermediates. The [Mali list](../mali-inputs.tsv) names every
-source and exclusion. If neither that build nor the complete private checkout
-is available, a stock phone alone cannot reproduce this snapshot.
+ColorOS provides 6,106 destinations for the default Mali build.
+The remaining 26 require a matching A317r4 installation, target-files,
+a [verified OTA](ota-inputs.md) or [alternative sources](recovery.md).
+Stock alone cannot provide them. See the [Mali mapping](../mali-inputs.tsv)
+and [submission checklist](submission.md) before attempting a fresh build.
 
 The scripts require a case-sensitive Linux filesystem, Python 3.11+, patchelf
 0.18.0, DTC 1.7.2 and a JDK 17 with Java source-file execution. Other tool
@@ -31,7 +27,7 @@ to the directories named by the shell variables.
 
 An unpacked system partition may contain a second system directory. Align
 the layout with the paths printed by the following commands. No device
-access is needed to list the 6,080 unique ColorOS files and the 27 Lineage
+access is needed to list the 6,065 unique ColorOS files and the 25 Lineage
 files in the mounted partitions.
 
 ```bash
@@ -53,7 +49,7 @@ python3 "$D/extract-files.py" lineage --serial "$LINEAGE_SERIAL" --output "$LINE
 
 The optional `--with-hal` adds the ColorOS SystemUI APK used to rebuild the
 hardware composer. The HWC recipe verifies the pressed fingerprint graphic.
-Omit that flag if you only need the 6,080 standard stock paths.
+Omit that flag if you only need the 6,065 standard stock paths.
 
 The collector checks project 21061, uses the current shell permissions, and
 requests only listed read-only files. It does not read /data, dump raw
@@ -78,27 +74,30 @@ That installer needs fresh device and vendor directories.
 D="$PWD/android_device_oplus_ossi"
 LOS="$WORK/los/lineage-24"
 export OSSI_GPU=mali
-python3 "$D/restore-inputs.py" "$LOS" --stock "$STOCK" --mali --lineage "$LINEAGE_FILES" --dry-run
-python3 "$D/restore-inputs.py" "$LOS" --stock "$STOCK" --mali --lineage "$LINEAGE_FILES"
+python3 "$D/extract-files.py" install "$LOS" --stock "$STOCK" --lineage "$LINEAGE_FILES" --dry-run
+python3 "$D/extract-files.py" install "$LOS" --stock "$STOCK" --lineage "$LINEAGE_FILES"
 python3 "$D/restore-inputs.py" "$LOS" --mali --verify
 ```
 
-The expected result is 6,149 verified files. Of the ColorOS files, 6,101 are
+The expected result is 6,132 verified files. Of the ColorOS files, 6,086 are
 direct copies and 20 have pinned original and post-patchelf hashes. Of the
-Lineage extras, 25 are exact copies, one is the board DTS, and two are IMS
+Lineage extras, 23 are exact copies, one is the board DTS, and two are IMS
 archives. The helpers restore the unsigned input layout from the installed
 IMS dex and resources. Android signs the APK during the build. All results
 must match the same SHA-256 values in [inputs.tsv](../inputs.tsv). Existing
 destinations with a different hash or executable bits stop the install.
 
-The earlier `proprietary-files.txt` is a historical list for LineageOS 21.
-Use the pinned metadata in android_manifest_ossi. Regenerating makefiles from
-that list would discard compatibility rules.
+[proprietary-files.txt](../proprietary-files.txt) lists the raw stock paths.
+Check it with `python3 extract-files.py stock --proprietary-list | cmp - proprietary-files.txt`
+in the device checkout. Our custom extractor uses [inputs.tsv](../inputs.tsv)
+for destination mapping, permissions and hashes. It checks the four vendor
+rule templates from the paired manifest, installs missing rules and rejects
+conflicting edits. Keep both checkouts alongside each other.
 
 ## 3. Maintain the complete input set
 
-The default full profile verifies 6,169 files and requires the pinned private
-checkout or the original 48-file supplement. Panfrost requires this profile.
+The default full profile verifies 6,152 files and requires the pinned private
+checkout or the 46-file supplement. Panfrost requires this profile.
 The [vendor revision](../vendor-revision) applies to the private Git checkout.
 These inputs contain final file contents, including ELF adjustments.
 
@@ -108,7 +107,7 @@ python3 "$D/restore-inputs.py" "$LOS" --verify
 ```
 
 An existing full checkout can export a supplement for use with ColorOS
-partitions. This path also preserves the 6,169-file check.
+partitions. This path also preserves the 6,152-file check.
 
 ```bash
 python3 "$D/restore-inputs.py" "$EXTRA" --save-from "$EXISTING_LOS"
@@ -118,17 +117,13 @@ python3 "$D/restore-inputs.py" "$LOS" --verify
 
 The Mali profile excludes six Mesa libraries, twelve superseded development
 inputs and two duplicate Trustonic init files. The board provides both init
-files from rootdir/etc. Kati still records the duplicates in compliance
-metadata and its ignored-copy report. When changing the profile or switching
-platform branches, inspect the generated build graph and recheck the actual
-target-files archive.
+files from rootdir/etc. The vendor templates omit the duplicate rules.
+Use a fresh staging tree or reconcile old files before reusing a build output.
 
 ```bash
 bash "$D/tools/check-mali-graph.sh" "$LOS/out"
 python3 -B -m unittest discover -s "$D/tests"
 ```
 
-The 6,149 inputs were validated against both signed target-files and a
-reconstructed partition layout. The exclusion check used the generated
-A316 Mali build graph. A clean build using only the trimmed set remains to
-be tested.
+The new input set passed local dry runs. A fresh build and Android
+runtime checks remain pending.

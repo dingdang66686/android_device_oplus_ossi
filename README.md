@@ -20,6 +20,9 @@ starting a large source sync. An authorized copy of the signed A317r4
 | Alternate graphics | Experimental Panfrost with Mesa, requires the full private input set |
 | Build | userdebug with Android init, device fstab, authenticated ADB and permissive SELinux |
 
+See the [submission checklist](docs/submission.md) for changes after A317r4,
+including the source-built ODM TinyXML2 library and camera input exclusions.
+
 ## Validation on PEYM00
 
 A316 was installed on a wiped phone. On its first boot the CPU frequency

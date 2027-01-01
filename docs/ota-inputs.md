@@ -1,4 +1,4 @@
-# Recover the 28 Mali inputs from the A317r4 full OTA
+# Recover the 26 Mali inputs from the A317r4 full OTA
 
 Use [extract-ota.py](../extract-ota.py) if you already have an authorized,
 verified copy of the signed **full** A317r4 package. The helper only accepts
@@ -10,8 +10,8 @@ Verify the origin and signature of your copy independently.
 d844891cb0d10cce606852f6135a9306a47498983da88fbbce819390156c290d  lineage-24.0-A317r4-UNOFFICIAL-ossi.zip
 ```
 
-This route supplies the same 28 items as a matching installed LineageOS
-dump. The other 6,121 inputs still require an authorized PEYM00 ColorOS
+This route supplies the same 26 items as a matching installed LineageOS
+dump. The other 6,106 inputs still require an authorized PEYM00 ColorOS
 dump. A target-files archive already works directly with
 [restore-inputs.py](inputs.md). Other OTAs, including repacked or re-signed
 copies, will fail the digest check.
@@ -44,9 +44,9 @@ python3 -B "$D/restore-inputs.py" "$LOS" --stock "$STOCK" \
     --mali --lineage "$LINEAGE_FILES" --dry-run
 ```
 
-Expect 28 verified OTA inputs followed by 6,149 verified source files.
+Expect 26 verified OTA inputs followed by 6,132 verified source files.
 Continue with the [Mali installation instructions](inputs.md) when ready.
-Keep the extracted directory private. The full 6,169-file profile and
+Keep the extracted directory private. The full 6,152-file profile and
 its separate vendor revision lock are unchanged.
 
 The helper reads the board table from boot.img. It streams Brotli data into
