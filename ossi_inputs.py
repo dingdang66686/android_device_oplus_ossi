@@ -10,6 +10,7 @@ import re
 import subprocess
 from zipfile import ZipFile
 
+import blob_policy
 import ims_aidl
 
 HERE = Path(__file__).resolve().parent
@@ -22,6 +23,8 @@ def inputs():
     counts = Counter()
     for row in (HERE / "inputs.tsv").read_text().splitlines():
         dest, tag, source, digest, mode = row.split("\t")
+        if blob_policy.excluded(dest) or blob_policy.excluded(source):
+            raise ValueError(f"Excluded vendor input: {dest}")
         kind = tag.split(":")[0]
         if dest in rows or not dest.startswith(("device/oplus/ossi/", "vendor/oplus/ossi/")):
             raise ValueError(f"Unexpected destination: {dest}")
@@ -40,7 +43,7 @@ def inputs():
             raise ValueError(f"Unexpected hash or mode: {dest}")
         rows[dest] = tag, source, digest, int(mode, 8) & 0o755
         counts[kind] += 1
-    if counts != {"stock": 6101, "elf": 20, "device": 34, "vendor": 12}:
+    if counts != {"stock": 6086, "elf": 20, "device": 34, "vendor": 12}:
         raise ValueError(f"Review inputs.tsv and extraction profile: {counts}")
     return rows
 

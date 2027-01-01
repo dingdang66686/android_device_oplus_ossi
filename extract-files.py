@@ -4,13 +4,14 @@
 """Copy only the PEYM00 firmware inputs from an authorized Android device.
 
 This read-only collector uses public device paths and the current ADB permissions.
-Use restore-inputs.py to verify and install the collected files.
+Run extract-files.py install --help to assemble verified local inputs.
 """
 import argparse
 import hashlib
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tarfile
 import tempfile
 
@@ -113,7 +114,30 @@ def pull(serial, dest, files):
         root.rename(dest)
 
 
+def install(argv):
+    p = argparse.ArgumentParser(prog="extract-files.py install",
+                                description="Prepare the Mali vendor tree and device inputs from authorized dumps.")
+    p.add_argument("target", type=Path, help="Android top directory")
+    p.add_argument("--stock", type=Path, required=True)
+    p.add_argument("--lineage", type=Path, required=True)
+    p.add_argument("--dry-run", action="store_true")
+    args = p.parse_args(argv)
+    setup = [sys.executable, ossi_inputs.HERE / "setup-makefiles.py", "--target", args.target]
+    restore = [sys.executable, ossi_inputs.HERE / "restore-inputs.py", args.target,
+               "--mali", "--stock", args.stock, "--lineage", args.lineage]
+    subprocess.run([*setup, "--dry-run"], check=True)
+    subprocess.run(restore + (["--dry-run"] if args.dry_run else []), check=True)
+    if not args.dry_run:
+        subprocess.run(setup, check=True)
+
+
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["install"]:
+        try:
+            install(sys.argv[2:])
+        except subprocess.CalledProcessError as error:
+            raise SystemExit(error.returncode)
+        sys.exit(0)
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("source", choices=["stock", "lineage"], help="PEYM00 ColorOS or ossi A317r4")
     p.add_argument("--with-hal", action="store_true", help="Include ColorOS SystemUI for the optional HWC rebuild")

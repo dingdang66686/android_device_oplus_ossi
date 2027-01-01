@@ -920,9 +920,7 @@ vendor/oplus/ossi/proprietary/odm/etc/camera/gesture/tt_hand_det_v11.0.model	sto
 vendor/oplus/ossi/proprietary/odm/etc/camera/gesture/tt_hand_gesture_v11.1.model	stock	odm/etc/camera/gesture/tt_hand_gesture_v11.1.model	89039eec1f7476a36edbb4913ab66653f86ba0fec1e6fc9e9b8d10eaf6c947e1	0o777
 vendor/oplus/ossi/proprietary/odm/etc/camera/gesture/tt_hand_kp_v6.0.model	stock	odm/etc/camera/gesture/tt_hand_kp_v6.0.model	9e956310aa62c88df4612288fd1778b250b4068e438fa701a88ad302d49a6732	0o777
 vendor/oplus/ossi/proprietary/odm/etc/camera/gesture/tt_hand_lr_v3.0.model	stock	odm/etc/camera/gesture/tt_hand_lr_v3.0.model	a6e4e7811a6a99f7053a8c24c25286aad20dadae81e13ec33dc2f5cdcd4eba17	0o777
-vendor/oplus/ossi/proprietary/odm/etc/camera/license_release_fdc.lic	stock	odm/etc/camera/license_release_fdc.lic	7f5e9ba9a4413c211466fd1eb383c48c5c36c2c72bcb46383bb0479b1b3129e1	0o777
 vendor/oplus/ossi/proprietary/odm/etc/camera/model/DocDetectV15.xbin	stock	odm/etc/camera/model/DocDetectV15.xbin	d4cfaa8887eb23fee2b059c4f9fa94dfe5965234ba6b698dc8266e6067896183	0o777
-vendor/oplus/ossi/proprietary/odm/etc/camera/model/license.lic	stock	odm/etc/camera/model/license.lic	a0cb2a30bbf483bc0e1d7890c8f2204105e58b122408099479cc6199c26f2ff2	0o777
 vendor/oplus/ossi/proprietary/odm/etc/camera/model_fdc.data	stock	odm/etc/camera/model_fdc.data	ed14cd6c9f432c574be2ceb735e124632ec5eafb933c9a17014d8a2c853fca4b	0o777
 vendor/oplus/ossi/proprietary/odm/etc/camera/neon_yuv_LUT_64.bin	stock	odm/etc/camera/neon_yuv_LUT_64.bin	00889aff361a2bffc1e34ac900854d5f099286c0798ed0575eaaae211b17a507	0o777
 vendor/oplus/ossi/proprietary/odm/etc/camera/omoji/assets/sdk_assets/ai_face_processor_e47_s1.bundle	stock	odm/etc/camera/omoji/assets/sdk_assets/ai_face_processor_e47_s1.bundle	8c6c6752f85bad8604a60adae66fac244c8fe1f625b360ca10956f8c7b792060	0o777
@@ -1085,7 +1083,6 @@ vendor/oplus/ossi/proprietary/odm/etc/dirac/diracvdd.bin	stock	odm/etc/dirac/dir
 vendor/oplus/ossi/proprietary/odm/etc/ecc_list.xml	stock	odm/etc/ecc_list.xml	3669ead8489e1495a06fe4a0f97fc5e5679829422e7fde9695f5bc093cee0b81	0o777
 vendor/oplus/ossi/proprietary/odm/etc/fad/M_Attribute_AG_BMW_1.1.0.model	stock	odm/etc/fad/M_Attribute_AG_BMW_1.1.0.model	366e53c7eafdb3b0f6e809fbcf24b52b574793ab4fe80355f635cf94e566c66f	0o777
 vendor/oplus/ossi/proprietary/odm/etc/fad/M_FaceAttribute_RGB_age_gender_1.7.1.model.hardcode	stock	odm/etc/fad/M_FaceAttribute_RGB_age_gender_1.7.1.model.hardcode	a5d4c553bd38846e0b2793adc87361f3cde61aef4442baf971a43156d7cb1c4c	0o777
-vendor/oplus/ossi/proprietary/odm/etc/fad/license.lic	stock	odm/etc/fad/license.lic	98c9f9d40580b0b2f524ce15f1226ad604c5571ab684eafb29bd37fd6ec205eb	0o777
 vendor/oplus/ossi/proprietary/odm/etc/fingerprint.json	stock	odm/etc/fingerprint.json	8c3ba0ba5aa8fae180f6d63fb547a51aef6e46cf6ee4427026db32c3d84094f7	0o777
 vendor/oplus/ossi/proprietary/odm/etc/flags.prop	stock	odm/etc/flags.prop	d4a6e697dcd587c20a332fbe8bc797f0daae2f8a0d297cf6666109cb3d4029e1	0o777
 vendor/oplus/ossi/proprietary/odm/etc/init/android.hardware.power.stats-service.oplus.rc	stock	odm/etc/init/android.hardware.power.stats-service.oplus.rc	3e5fb94145f00e7f161e17991800c4408f74640932845cf49c4bb24352333967	0o777
@@ -3222,7 +3219,6 @@ vendor/oplus/ossi/proprietary/odm/lib/libhyperlapse.so	stock	odm/lib/libhyperlap
 vendor/oplus/ossi/proprietary/odm/lib/libimgClarityEvaluate.so	stock	odm/lib/libimgClarityEvaluate.so	edbebcc026b21f2db17456dec5d20e0f14774a19251ce9bc4f167a7da6c74a66	0o777
 vendor/oplus/ossi/proprietary/odm/lib/liblvimfs.so	stock	odm/lib/liblvimfs.so	8a57ab0de34e4889c498903ca3095321ee0b150d7a86cc202c24a73bf027beae	0o777
 vendor/oplus/ossi/proprietary/odm/lib/liblvimfs_wrapper.so	stock	odm/lib/liblvimfs_wrapper.so	58a0995c773ad2f2926051c4a0f949c57b727604708acd810855c3897e9417c5	0o777
-vendor/oplus/ossi/proprietary/odm/lib/libmegface_rt_bokeh.so	stock	odm/lib/libmegface_rt_bokeh.so	bc403593d383abe5f3ec8caa4c4f472ff5b3101b9e024763f823f53544ea3986	0o777
 vendor/oplus/ossi/proprietary/odm/lib/libmindroid-app.so	stock	odm/lib/libmindroid-app.so	ccca6d67162171f79af46de0ce09845f51c6e9c8e068e2cc02a973b0feb21f60	0o777
 vendor/oplus/ossi/proprietary/odm/lib/libmindroid-framework.so	stock	odm/lib/libmindroid-framework.so	3b77ba8b7084aa352274d83b6e8a749e78b8d0f63ccd8e3f340b7224414b774d	0o777
 vendor/oplus/ossi/proprietary/odm/lib/libmpbase.so	stock	odm/lib/libmpbase.so	c196cc9238da77fcf944e35ad809fe269a5ce1d6b4ed5d209551765e68632412	0o777
@@ -3254,9 +3250,6 @@ vendor/oplus/ossi/proprietary/odm/lib/libsecurity_event_dcs.so	stock	odm/lib/lib
 vendor/oplus/ossi/proprietary/odm/lib/libsharebuffer.so	stock	odm/lib/libsharebuffer.so	96bd5465c33f3ff3429459f01c4d598c1502d9f7f280d7bb89979ca2ae71e20d	0o777
 vendor/oplus/ossi/proprietary/odm/lib/libsharebuffer_impl.so	stock	odm/lib/libsharebuffer_impl.so	6020f65c234ba5dc54d14216ca16a12c003e5ec4b0b9b3ebdde5387485b7b728	0o777
 vendor/oplus/ossi/proprietary/odm/lib/libsn100u_fw.so	stock	odm/lib/libsn100u_fw.so	6cc76e4bbf1c134e2457eba278e3290fbb1be3340b770a6b4c265abce8a1e1d5	0o777
-vendor/oplus/ossi/proprietary/odm/lib/libstblur_api.so	stock	odm/lib/libstblur_api.so	f1a217a90ab5147dda816b5ec7a9dd543769e864174bf492994c8bc4b99943c9	0o777
-vendor/oplus/ossi/proprietary/odm/lib/libstblur_capture_api.so	stock	odm/lib/libstblur_capture_api.so	01dc63a3bf971792d8d76b5748c5a0d97b947d8c0d75c777a17b4cd5e563b137	0o777
-vendor/oplus/ossi/proprietary/odm/lib/libstface_fd_api.so	stock	odm/lib/libstface_fd_api.so	1207661ec74a64cb2f17a89e65a4f864822b5db97ca6a9d6130abf941da5004f	0o777
 vendor/oplus/ossi/proprietary/odm/lib/libsubsys-service.so	stock	odm/lib/libsubsys-service.so	e864dfa4275012895d77c61ee91b18bfb17abe59bc9798d9a7365409fd8d4a23	0o777
 vendor/oplus/ossi/proprietary/odm/lib/libsubsys-utils.so	stock	odm/lib/libsubsys-utils.so	da1f007447d2c00cffba2615fdfe1e2913cb22adf409b945c98e14e87858edf9	0o777
 vendor/oplus/ossi/proprietary/odm/lib/libswresample.so	stock	odm/lib/libswresample.so	cdc65b39cfb2a33c06d6dbeed7ba24f9821cc1acf88b25cfee11df37feb2bc76	0o777
@@ -3725,11 +3718,9 @@ vendor/oplus/ossi/proprietary/odm/lib64/libCipParameter7.so	stock	odm/lib64/libC
 vendor/oplus/ossi/proprietary/odm/lib64/libCipo_awb.so	stock	odm/lib64/libCipo_awb.so	4c010359cd0130e19ee216b78966fa9502bf292b305ac6d4b5f9a29b6761a5b8	0o777
 vendor/oplus/ossi/proprietary/odm/lib64/libDeVIS.so	stock	odm/lib64/libDeVIS.so	3fd9ccf5a435bc2f7a2a9e229d0a0a9e5e3efaa8a118177d421613343ed29dec	0o777
 vendor/oplus/ossi/proprietary/odm/lib64/libEIS.so	stock	odm/lib64/libEIS.so	19610a7763d97cacb412438dabd2fcbe79f040049e4b1475770bfc25afa8e5be	0o777
-vendor/oplus/ossi/proprietary/odm/lib64/libFDClite.so	stock	odm/lib64/libFDClite.so	a68f53f61db2a71da3f5e54f51a9c1df718c1f3f61749c2ba97cd60bcc6ea618	0o777
 vendor/oplus/ossi/proprietary/odm/lib64/libFaceBeautyCap.so	stock	odm/lib64/libFaceBeautyCap.so	f150a14d0c3bfee22eda0a989b00dff39ac95d7fa5245af3f45a8385f194941e	0o777
 vendor/oplus/ossi/proprietary/odm/lib64/libFaceBeautyJni.so	stock	odm/lib64/libFaceBeautyJni.so	39945eb8c12ec4a3fbe578ca3b2cb6bdf542c419ee333f475dff699affaf7bc8	0o777
 vendor/oplus/ossi/proprietary/odm/lib64/libFaceBeautyPre.so	stock	odm/lib64/libFaceBeautyPre.so	4f95bd176baf9dcb46452050136d5097e91d58bd84c653fc29d498c530cc73e0	0o777
-vendor/oplus/ossi/proprietary/odm/lib64/libFaceDistortionCorrection.so	stock	odm/lib64/libFaceDistortionCorrection.so	aa67ff61dcac2c0c5d5c3f2426534f22f580d86ff6399dfe97fbb30dc9abfa63	0o777
 vendor/oplus/ossi/proprietary/odm/lib64/libFilterWrapper.so	stock	odm/lib64/libFilterWrapper.so	67fe241891f63c488b56a69bb64484374e4c256f06ce5cb189e49b63f522b627	0o777
 vendor/oplus/ossi/proprietary/odm/lib64/libImageWarpMask.so	stock	odm/lib64/libImageWarpMask.so	09632b5ecb6b7913b0a149590a356ce2625148727d13bb1634b97027657ef186	0o777
 vendor/oplus/ossi/proprietary/odm/lib64/libNamaWrapper.so	stock	odm/lib64/libNamaWrapper.so	730408c5143c3136bf9181150c9cba64f0011a9663b9b1dd9751c57bb432adff	0o777
@@ -3839,7 +3830,6 @@ vendor/oplus/ossi/proprietary/odm/lib64/libhyperlapse.so	stock	odm/lib64/libhype
 vendor/oplus/ossi/proprietary/odm/lib64/libimgClarityEvaluate.so	stock	odm/lib64/libimgClarityEvaluate.so	bb7fe813d2b18243311f088f0892682cd812ae09c64f2ff9fed9fb5d8f942255	0o777
 vendor/oplus/ossi/proprietary/odm/lib64/liblvimfs.so	stock	odm/lib64/liblvimfs.so	f89af63ba02cf7b2b3f1296761392acfb98dd68193743d48b756e5f03ab2b0fb	0o777
 vendor/oplus/ossi/proprietary/odm/lib64/liblvimfs_wrapper.so	stock	odm/lib64/liblvimfs_wrapper.so	5331e2d35601952f4b263efbb107c07760e0f159acbe3897caeb0ca52b202ab4	0o777
-vendor/oplus/ossi/proprietary/odm/lib64/libmegface_rt_bokeh.so	stock	odm/lib64/libmegface_rt_bokeh.so	4764f6f10e4eada10c374dd3fc152be8705a417842c53ae21a00099d4b2938f8	0o777
 vendor/oplus/ossi/proprietary/odm/lib64/libmindroid-app.so	stock	odm/lib64/libmindroid-app.so	72311d8ab279a5ff14e1bd186c302dde73ca3a5c78152c9c9cba05c1f130d993	0o777
 vendor/oplus/ossi/proprietary/odm/lib64/libmindroid-framework.so	stock	odm/lib64/libmindroid-framework.so	61d687d9bdb5722660b4421deb4a51c6763619eecaf3375aeb3e4e60f6c94253	0o777
 vendor/oplus/ossi/proprietary/odm/lib64/libml_util.so	stock	odm/lib64/libml_util.so	d533dcc79cba22faf1e0c2b53bf5feae3cc250a857048ea9ffa32dfded0edab4	0o777
@@ -3875,11 +3865,6 @@ vendor/oplus/ossi/proprietary/odm/lib64/libsecurity_event_dcs.so	stock	odm/lib64
 vendor/oplus/ossi/proprietary/odm/lib64/libsharebuffer.so	stock	odm/lib64/libsharebuffer.so	ce2858a3afe35d4e49e0d018f2955d64e5f0c6580883ef45b48595e7d3350e5f	0o777
 vendor/oplus/ossi/proprietary/odm/lib64/libsharebuffer_impl.so	stock	odm/lib64/libsharebuffer_impl.so	4b6ae27b6edf495c3549a8e466dbae4d30060a076a78df34ed4dffd62cb73358	0o777
 vendor/oplus/ossi/proprietary/odm/lib64/libskhynix_q2b_shared.so	stock	odm/lib64/libskhynix_q2b_shared.so	60cec3fdc4e40ea421f4d238d72df86e200da7fc6039108a779cf07d1e8eda4c	0o777
-vendor/oplus/ossi/proprietary/odm/lib64/libstblur_api.so	stock	odm/lib64/libstblur_api.so	431276462024cc18a89344acd82ec222b4d07316765bb06b156c2aa07f9eb3ac	0o777
-vendor/oplus/ossi/proprietary/odm/lib64/libstblur_capture_api.so	stock	odm/lib64/libstblur_capture_api.so	ce34b21773ada48ea2e839978c4067fd240e7fd6fc7b57ce559045e4c4bf339f	0o777
-vendor/oplus/ossi/proprietary/odm/lib64/libstface_fd_api.so	stock	odm/lib64/libstface_fd_api.so	ae75b6b0e6cb9f83fd7c24c6e5f1811e9155b49fbc0fa2cd5710e3e4b9ddf6d9	0o777
-vendor/oplus/ossi/proprietary/odm/lib64/libstfaceunlockppl.so	stock	odm/lib64/libstfaceunlockppl.so	86b1446f86f276f231ad5a4d1b38ebfee62aba0ff3b7c5a9f273661d162ca321	0o777
-vendor/oplus/ossi/proprietary/odm/lib64/libstfd_mobile_api.so	stock	odm/lib64/libstfd_mobile_api.so	1dd35c08f85225b0fc1edbcb062338d83167e2e8b0d442cbc8238592b2e91501	0o777
 vendor/oplus/ossi/proprietary/odm/lib64/libsubsys-service.so	stock	odm/lib64/libsubsys-service.so	7c93973400691b9f6460148a3a3b06b64f11518dfdb503fb3bfe5a1b3c6cac11	0o777
 vendor/oplus/ossi/proprietary/odm/lib64/libsubsys-utils.so	stock	odm/lib64/libsubsys-utils.so	7e8dc6237bf18e9aeb0fcec37024770b7b2b3c971f1029c8677f97a76456e252	0o777
 vendor/oplus/ossi/proprietary/odm/lib64/libswresample.so	stock	odm/lib64/libswresample.so	7f35267fb84e23f607aa7a86ec83a42d49b7eb84837956007f1bc3c64433ad77	0o777

@@ -120,7 +120,7 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("target", type=Path, help="LineageOS top directory")
     p.add_argument("--stock", type=Path, help="Extracted ColorOS system, vendor, odm and system_ext")
-    p.add_argument("--mali", action="store_true", help="Only the 6,147 inputs for the default Mali configuration")
+    p.add_argument("--mali", action="store_true", help="Only the 6,132 inputs for the default Mali configuration")
     p.add_argument("--dry-run", action="store_true", help="Check all sources and conversions without installing")
     group = p.add_mutually_exclusive_group(required=True)
     group.add_argument("--supplement", type=Path, help="Private supplement in device and vendor directory layout")

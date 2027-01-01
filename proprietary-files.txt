@@ -809,9 +809,7 @@ odm/etc/camera/gesture/tt_hand_det_v11.0.model
 odm/etc/camera/gesture/tt_hand_gesture_v11.1.model
 odm/etc/camera/gesture/tt_hand_kp_v6.0.model
 odm/etc/camera/gesture/tt_hand_lr_v3.0.model
-odm/etc/camera/license_release_fdc.lic
 odm/etc/camera/model/DocDetectV15.xbin
-odm/etc/camera/model/license.lic
 odm/etc/camera/model_fdc.data
 odm/etc/camera/neon_yuv_LUT_64.bin
 odm/etc/camera/omoji/assets/sdk_assets/ai_face_processor_e47_s1.bundle
@@ -974,7 +972,6 @@ odm/etc/dirac/diracvdd.bin
 odm/etc/ecc_list.xml
 odm/etc/fad/M_Attribute_AG_BMW_1.1.0.model
 odm/etc/fad/M_FaceAttribute_RGB_age_gender_1.7.1.model.hardcode
-odm/etc/fad/license.lic
 odm/etc/fingerprint.json
 odm/etc/flags.prop
 odm/etc/init/android.hardware.power.stats-service.oplus.rc
@@ -3128,7 +3125,6 @@ odm/lib/libhyperlapse.so
 odm/lib/libimgClarityEvaluate.so
 odm/lib/liblvimfs.so
 odm/lib/liblvimfs_wrapper.so
-odm/lib/libmegface_rt_bokeh.so
 odm/lib/libmindroid-app.so
 odm/lib/libmindroid-framework.so
 odm/lib/libmpbase.so
@@ -3160,10 +3156,7 @@ odm/lib/libsecurity_event_dcs.so
 odm/lib/libsharebuffer.so
 odm/lib/libsharebuffer_impl.so
 odm/lib/libsn100u_fw.so
-odm/lib/libstblur_api.so
-odm/lib/libstblur_capture_api.so
 odm/lib/libstdc++.so
-odm/lib/libstface_fd_api.so
 odm/lib/libsubsys-service.so
 odm/lib/libsubsys-utils.so
 odm/lib/libswresample.so
@@ -3635,11 +3628,9 @@ odm/lib64/libCipParameter7.so
 odm/lib64/libCipo_awb.so
 odm/lib64/libDeVIS.so
 odm/lib64/libEIS.so
-odm/lib64/libFDClite.so
 odm/lib64/libFaceBeautyCap.so
 odm/lib64/libFaceBeautyJni.so
 odm/lib64/libFaceBeautyPre.so
-odm/lib64/libFaceDistortionCorrection.so
 odm/lib64/libFilterWrapper.so
 odm/lib64/libImageWarpMask.so
 odm/lib64/libNamaWrapper.so
@@ -3750,7 +3741,6 @@ odm/lib64/libhyperlapse.so
 odm/lib64/libimgClarityEvaluate.so
 odm/lib64/liblvimfs.so
 odm/lib64/liblvimfs_wrapper.so
-odm/lib64/libmegface_rt_bokeh.so
 odm/lib64/libmindroid-app.so
 odm/lib64/libmindroid-framework.so
 odm/lib64/libml_util.so
@@ -3786,12 +3776,7 @@ odm/lib64/libsecurity_event_dcs.so
 odm/lib64/libsharebuffer.so
 odm/lib64/libsharebuffer_impl.so
 odm/lib64/libskhynix_q2b_shared.so
-odm/lib64/libstblur_api.so
-odm/lib64/libstblur_capture_api.so
 odm/lib64/libstdc++.so
-odm/lib64/libstface_fd_api.so
-odm/lib64/libstfaceunlockppl.so
-odm/lib64/libstfd_mobile_api.so
 odm/lib64/libsubsys-service.so
 odm/lib64/libsubsys-utils.so
 odm/lib64/libswresample.so

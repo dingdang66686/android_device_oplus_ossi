@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import io
+import json
 from pathlib import Path
 import runpy
 import struct
@@ -20,6 +21,7 @@ import ossi_inputs
 extract = runpy.run_path(HERE / "extract-files.py")
 restore = runpy.run_path(HERE / "restore-inputs.py")
 recover = runpy.run_path(HERE / "recover-extras.py")
+rules = runpy.run_path(HERE / "setup-makefiles.py")
 
 
 def archive(names):
@@ -37,12 +39,39 @@ class Inputs(unittest.TestCase):
     def test_lists(self):
         rows = ossi_inputs.inputs()
         extras = {d: h for d, (tag, _, h, _) in rows.items() if tag in ("device", "vendor")}
-        self.assertEqual(len(rows), 6167)
-        self.assertEqual(len(rows) - len(extras) + len(ossi_inputs.profile(extras)), 6147)
-        self.assertEqual(len(extract["sources"]("stock")), 6080)
-        self.assertEqual(len(extract["sources"]("stock", with_hal=True)), 6081)
+        self.assertEqual(len(rows), 6152)
+        self.assertEqual(len(rows) - len(extras) + len(ossi_inputs.profile(extras)), 6132)
+        self.assertEqual(len(extract["sources"]("stock")), 6065)
+        self.assertEqual(len(extract["sources"]("stock", with_hal=True)), 6066)
         self.assertEqual(len(extract["sources"]("lineage")), 25)
         self.assertRegex((HERE / "vendor-revision").read_text().strip(), r"^[a-f0-9]{40}$")
+
+    def test_roomservice(self):
+        deps = json.loads((HERE / "lineage.dependencies").read_text())
+        self.assertEqual([(d["repository"], d["target_path"], d["branch"]) for d in deps],
+                         [("android_hardware_oplus", "hardware/oplus", "lineage-21")])
+
+    def test_vendor_metadata(self):
+        data = {"Android.bp": b"example", "Android.mk": b"make"}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            dest = root / "vendor/oplus/ossi"
+            rules["install"](root, data, True)
+            self.assertFalse(dest.exists())
+            rules["install"](root, data, False)
+            rules["install"](root, data, False)
+            (dest / "Android.bp").unlink()
+            (dest / "Android.mk").write_bytes(b"local edits")
+            self.assertRaisesRegex(ValueError, "Conflicting", rules["install"], root, data, False)
+            self.assertFalse((dest / "Android.bp").exists())
+            self.assertEqual((dest / "Android.mk").read_bytes(), b"local edits")
+
+    def test_blob_policy(self):
+        for name in ("ODM/a.lic", "libmegface_rt_bokeh.so", "libmgbeautyX.so",
+                     "libstblur_api.so", "libstfd_mobile_api.so", "libFDClite.so"):
+            self.assertTrue(ossi_inputs.blob_policy.excluded(name))
+        for name in ("LICENSE.txt", "libstagefright.so", "libcamera_core_hwi.so"):
+            self.assertFalse(ossi_inputs.blob_policy.excluded(name))
 
     def test_stock_list(self):
         expected = extract["proprietary_list"](extract["sources"]("stock"))
@@ -50,7 +79,7 @@ class Inputs(unittest.TestCase):
 
     def test_extra_sources(self):
         files = extract["sources"]("stock", with_hal=True, with_compat=True)
-        self.assertEqual(len(files), 6091)
+        self.assertEqual(len(files), 6076)
         ims = recover["ims_aidl"]
         self.assertEqual(files[ims.FRAMEWORK], ims.STOCK)
         self.assertRaises(ValueError, ims.rebuild, b"wrong version", Path("missing"))
